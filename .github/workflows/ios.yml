@@ -19,7 +19,9 @@ concurrency:
 jobs:
   ios:
     name: Build SulStrap for iOS (unsigned)
-    runs-on: macos-latest
+    # Intel macOS runners have more spare capacity than the arm64 macos-latest pool,
+    # which can queue for a long time and eventually time out without a runner.
+    runs-on: macos-15-intel
     env:
       RELEASE_TAG: ${{ inputs.release_tag }}
     steps:

@@ -98,6 +98,7 @@
       <a class="brand" href="#top"><img src="assets/crest-192.png" alt="SulStrap crest"> SulStrap</a>
       <a class="link" href="#features">Features</a>
       <a class="link" href="#download">Download</a>
+      <a class="link" href="#mobile">Mobile</a>
       <a class="link" href="#build">Build it yourself</a>
       <a class="link" href="https://github.com/bossulthegoat-stack/SulStrap" target="_blank" rel="noopener">GitHub ↗</a>
       <a class="link" href="https://www.youtube.com/channel/UC-Q4kHD2B-6pv0HCYtOiAKA" target="_blank" rel="noopener">YouTube ↗</a>
@@ -111,7 +112,7 @@
       <div>
         <span class="kicker"><span class="flagchip"></span> A Romanian fork of Voidstrap</span>
         <h1>Sul<span>Strap</span></h1>
-        <p class="lead">A free, open-source Roblox bootstrapper for Windows — FastFlags, mods, custom themes and a clean, modern feel, with a Romanian soul.</p>
+        <p class="lead">A free, open-source Roblox bootstrapper for Windows and Android — FastFlags, mods, custom themes and a clean, modern feel, with a Romanian soul. Plus a companion app for iPhone.</p>
         <div class="btns">
           <a class="btn primary" href="https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-win-x64.zip">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg>
@@ -124,8 +125,8 @@
         </div>
         <div class="herometa">
           <span><b>Windows 10/11</b> · x64</span>
-          <span><b>81 MB</b> zip</span>
-          <span><b>No .NET install</b> needed</span>
+          <span><b>Android</b> APK</span>
+          <span><b>iOS 16+</b> companion</span>
           <span><b>Free</b> &amp; open source</span>
         </div>
       </div>
@@ -184,6 +185,41 @@
         <li><span class="n">2</span><span>Run <code>SulStrap.exe</code> — first start takes a few seconds while it unpacks.</span></li>
         <li><span class="n">3</span><span>Pick your language and theme, finish the short setup, then hit <b>Launch</b>.</span></li>
         <li><span class="n">4</span><span>A <b>SulStrap</b> shortcut is created on your desktop and Start menu. You're in!</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="mobile">
+    <div class="wrap">
+      <h2>SulStrap on your phone</h2>
+      <p class="sub">The Android app is the real thing — FastFlags, mods, themes and self-updates. The iPhone app is a SwiftUI companion that keeps everything iOS allows.</p>
+      <div class="grid">
+        <div class="card">
+          <div class="ic">🤖</div>
+          <h3>Android — Direct APK</h3>
+          <p>≈ 18 MB · <code>com.sulstrap.android.direct</code>. Signed release build that updates itself from GitHub. Real FastFlags and mods with root or the SulStrap helper.</p>
+          <a class="btn primary" style="margin-top:16px" href="https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-Android-direct-2.0.0.0.apk">Download APK</a>
+        </div>
+        <div class="card">
+          <div class="ic">📦</div>
+          <h3>Android — Play flavor</h3>
+          <p>≈ 18 MB · <code>com.sulstrap.android</code>. No self-updater; handy if you want it installed alongside the direct build.</p>
+          <a class="btn ghost" style="margin-top:16px" href="https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-Android-play-2.0.0.0.apk">Download APK</a>
+        </div>
+        <div class="card">
+          <div class="ic">🍏</div>
+          <h3>iOS — Companion IPA</h3>
+          <p>Unsigned IPA for iOS 16+ (sign with Sideloadly, AltStore/SideStore or TrollStore). FastFlag Studio, game library, quick launch, news, mod catalogs and themes.</p>
+          <a class="btn ghost" style="margin-top:16px" href="https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-iOS-2.0.0-unsigned.ipa">Download IPA</a>
+        </div>
+      </div>
+      <div class="warn">
+        <b>iPhone heads-up:</b> Apple's sandbox stops apps from changing Roblox's files, so SulStrap for iOS cannot inject FastFlags or install mods. Build a profile in FastFlag Studio, export <code>ClientAppSettings.json</code> and import it in SulStrap on Windows or Android to apply it. Free Apple IDs need the app re-signed every 7 days.
+      </div>
+      <ol class="steps">
+        <li><span class="n">1</span><span><b>Android:</b> allow <i>Install unknown apps</i>, open the APK, and pick root, the SulStrap helper, or normal mode.</span></li>
+        <li><span class="n">2</span><span><b>iOS:</b> install the unsigned IPA with Sideloadly/AltStore using your Apple ID, or TrollStore on supported iOS versions.</span></li>
+        <li><span class="n">3</span><span>Android builds are signed with the same release key, so new versions install straight over old ones.</span></li>
       </ol>
     </div>
   </section>

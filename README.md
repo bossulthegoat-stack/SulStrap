@@ -24,7 +24,7 @@
 
 ## Download
 
-Windows 10/11 (x64) — no .NET install needed, everything is bundled.
+### Windows 10/11 (x64) — no .NET install needed, everything is bundled
 
 | File | Size | Notes |
 |---|---|---|
@@ -38,6 +38,32 @@ Windows 10/11 (x64) — no .NET install needed, everything is bundled.
 After the first setup, SulStrap installs itself to `%LOCALAPPDATA%\SulStrap`, creates a desktop + Start menu
 shortcut and registers itself as the `roblox:` / `roblox-player:` / `roblox-studio:` link handler. Settings and
 saved sessions stay local to each Windows user — nothing is uploaded anywhere.
+
+### Android (sideload)
+
+| File | Size | Notes |
+|---|---|---|
+| [`SulStrap-Android-direct-2.0.0.0.apk`](https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-Android-direct-2.0.0.0.apk) | ~18 MB | **Recommended.** `com.sulstrap.android.direct` — checks GitHub releases for updates and updates itself. |
+| [`SulStrap-Android-play-2.0.0.0.apk`](https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-Android-play-2.0.0.0.apk) | ~18 MB | `com.sulstrap.android`, no self-updater. Use if you want it alongside the direct build. |
+
+- Android 8.0+ (the APKs are built for modern 64-bit and 32-bit ARM devices). Allow *Install unknown apps* for your
+  browser or file manager, then open the APK.
+- Real FastFlags and mods need **root** or the **SulStrap helper**; without either, Android gets the same FFlag editor
+  limits as PC (Roblox only honours allowed flags).
+- Both APKs are signed with the same release key, so future SulStrap Android builds install as updates without
+  uninstalling. Builds come from [`.github/workflows/android.yml`](.github/workflows/android.yml).
+
+### iOS (sideload, unsigned IPA)
+
+| File | Size | Notes |
+|---|---|---|
+| [`SulStrap-iOS-2.0.0-unsigned.ipa`](https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-iOS-2.0.0-unsigned.ipa) | ~2 MB | Unsigned iPhone/iPad app (iOS 16+). Sign with Sideloadly, AltStore/SideStore, TrollStore or Xcode. |
+
+> [!IMPORTANT]
+> Apple's sandbox does not let apps inject FastFlags into Roblox or install mods. SulStrap for iOS is a **companion**:
+> **FastFlag Studio** (presets, profiles, editor, JSON import/export to use with SulStrap on PC/Android), game library
+> with quick launch, SulStrap news, mod catalogs, themes and official links. Free Apple IDs need the app re-signed
+> every 7 days. See [`ios/README.md`](ios/README.md) for install steps and source builds.
 
 ## Features
 
@@ -81,8 +107,10 @@ dotnet publish src\SulStrap.App\SulStrap.csproj -c Release -r win-x64 --self-con
 ```
 
 `-p:SulStrapAllowMissingPacer=true` skips the frame-generation (pacer) presence check if you don't need that
-feature. The repo also contains the Android, Linux and macOS projects; they were renamed but are untested in
-this fork.
+feature. The repo also contains the Android and iOS projects: Android is built and signed in CI
+([`android/`](android/), [`.github/workflows/android.yml`](.github/workflows/android.yml)), and the iOS SwiftUI
+companion lives in [`ios/`](ios/) (see [`ios/README.md`](ios/README.md)). The Linux and macOS desktop projects were
+renamed but are untested in this fork.
 
 ## Credits
 
