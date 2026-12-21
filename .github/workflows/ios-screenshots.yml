@@ -1,0 +1,108 @@
+name: iOS screenshots
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Capture SulStrap iOS screenshots
+    # Intel runners are picked here for the same reason as ios.yml: the arm64
+    # macos-latest pool can queue for a long time.
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build the simulator app
+        working-directory: ios
+        shell: bash
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/ios-sim.log"
+          if ! xcodebuild -project SulStrap.xcodeproj -scheme SulStrap -configuration Release \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/dd-sim" CODE_SIGNING_ALLOWED=NO \
+              build > "$log" 2>&1; then
+            grep -n -E "error:|fatal error|BUILD FAILED" "$log" | head -n 60 || true
+            tail -n 40 "$log" || true
+            exit 1
+          fi
+          grep -E "BUILD SUCCEEDED" "$log" | tail -n 2 || true
+
+      - name: Boot a simulator and capture every screen
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/dd-sim/Build/Products/Release-iphonesimulator/SulStrap.app"
+          test -d "$app"
+
+          udid="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)["devices"]
+          def pick(prefer):
+              for runtime in sorted(data.keys(), reverse=True):
+                  if "iOS" not in runtime:
+                      continue
+                  if prefer and ("iOS-" + prefer + "-") not in runtime:
+                      continue
+                  devs = [d for d in data[runtime] if d.get("isAvailable") and "iPhone" in d.get("name", "")]
+                  if not devs:
+                      continue
+                  devs.sort(key=lambda d: (0 if d["name"] == "iPhone 16 Pro" else 1, d["name"]))
+                  return devs[0]
+              return None
+          chosen = pick("18") or pick(None)
+          print(chosen["udid"] if chosen else "")
+          ')"
+          test -n "$udid"
+          echo "Using simulator $udid"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+
+          xcrun simctl ui "$udid" appearance dark || true
+          xcrun simctl status_bar "$udid" override \
+            --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+
+          xcrun simctl uninstall "$udid" com.sulstrap.ios >/dev/null 2>&1 || true
+          xcrun simctl install "$udid" "$app"
+
+          out="$RUNNER_TEMP/screenshots"
+          mkdir -p "$out"
+
+          shot() {
+            local name="$1" screen="$2" demo="$3" wait="$4"
+            echo "Capturing $name (screen=$screen demo=$demo)"
+            xcrun simctl terminate "$udid" com.sulstrap.ios >/dev/null 2>&1 || true
+            sleep 1
+            SIMCTL_CHILD_SULSTRAP_SCREEN="$screen" SIMCTL_CHILD_SULSTRAP_DEMO="$demo" \
+              xcrun simctl launch "$udid" com.sulstrap.ios >/dev/null
+            sleep "$wait"
+            xcrun simctl io "$udid" screenshot "$out/$name.png"
+          }
+
+          # Empty SULSTRAP_SCREEN means a normal launch: onboarding shows on first start.
+          shot "01-onboarding" "" "0" 4
+          shot "02-home" "home" "1" 20
+          shot "03-library" "library" "1" 20
+          shot "04-fastflags" "fastflags" "1" 5
+          shot "05-mods" "mods" "0" 5
+          shot "06-more" "more" "0" 5
+
+          ls -l "$out"
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: SulStrap-iOS-screenshots
+          path: ${{ runner.temp }}/screenshots/*.png
+          if-no-files-found: error

@@ -2,11 +2,30 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var store: AppStore
-    @State private var selectedTab: Int = 0
+    @State private var selectedTab: Int
+
+    init() {
+        // Optional launch hook used by the screenshot workflow in CI. Normal
+        // launches never set SULSTRAP_SCREEN, so this just starts on Home.
+        let screen = ProcessInfo.processInfo.environment["SULSTRAP_SCREEN"] ?? ""
+        let initial: Int
+        switch screen {
+        case "library": initial = 1
+        case "fastflags": initial = 2
+        case "mods": initial = 3
+        case "more": initial = 4
+        default: initial = 0
+        }
+        _selectedTab = State(initialValue: initial)
+    }
+
+    private var screenshotScreen: String {
+        ProcessInfo.processInfo.environment["SULSTRAP_SCREEN"] ?? ""
+    }
 
     private var onboardingBinding: Binding<Bool> {
         Binding(
-            get: { !store.hasOnboarded },
+            get: { !store.hasOnboarded && screenshotScreen.isEmpty },
             set: { newValue in
                 if !newValue {
                     store.hasOnboarded = true

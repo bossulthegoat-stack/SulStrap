@@ -92,6 +92,12 @@ struct LibraryView: View {
                         .environmentObject(store)
                 }
             }
+            .task {
+                await store.refreshGames()
+            }
+            .refreshable {
+                await store.refreshGames()
+            }
         }
     }
 

@@ -96,6 +96,43 @@ final class AppStore: ObservableObject {
         self.history = snap.history
         self.theme = snap.theme
         self.hasOnboarded = snap.hasOnboarded
+        // Optional demo content used only by the screenshot workflow in CI.
+        if ProcessInfo.processInfo.environment["SULSTRAP_DEMO"] == "1" {
+            applyDemoData()
+        }
+    }
+
+    private func applyDemoData() {
+        if let index = profiles.firstIndex(where: { $0.id == activeProfileID }) {
+            profiles[index].name = "Boosted"
+            let demoPresetIDs = [
+                "fps-120", "show-fps", "quick-quality", "no-grass",
+                "no-shadows", "no-blur", "fast-load", "less-lag-spikes"
+            ]
+            for presetID in demoPresetIDs {
+                guard let preset = FlagCatalog.presets.first(where: { $0.id == presetID }) else { continue }
+                for (key, value) in preset.flags {
+                    profiles[index].flags[key] = value
+                }
+            }
+            profiles[index].updatedAt = Date()
+        }
+        let lowEnd = FlagProfile(name: "Low-end", flags: [
+            "DFIntTaskSchedulerTargetFps": .int(60),
+            "DFIntDebugFRMQualityLevelOverride": .int(1),
+            "FIntRobloxGuiBlurIntensity": .int(0)
+        ])
+        if profiles.count < 50 && !profiles.contains(where: { $0.name == "Low-end" }) {
+            profiles.append(lowEnd)
+        }
+        var demoHistory: [Int] = []
+        for gameID in [2753915549, 4924922222, 142823291] {
+            guard let index = games.firstIndex(where: { $0.id == gameID }) else { continue }
+            games[index].lastPlayed = Date()
+            games[index].pinned = true
+            demoHistory.append(gameID)
+        }
+        history = demoHistory
     }
 
     // MARK: - Seed & persistence
