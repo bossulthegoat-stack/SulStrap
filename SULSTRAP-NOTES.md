@@ -2,6 +2,20 @@
 
 SulStrap is a rebranded fork of [Voidstrap](https://github.com/KloBraticc/Voidstrap).
 
+## GitHub repo, site and releases
+
+- Repository: <https://github.com/bossulthegoat-stack/SulStrap>
+- GitHub Pages site (`docs/index.html`): <https://bossulthegoat-stack.github.io/SulStrap/>
+- Releases (assets attached manually, because the exe is too big for git): <https://github.com/bossulthegoat-stack/SulStrap/releases/latest>
+  - `SulStrap-win-x64.zip` (~81 MB, recommended)
+  - `SulStrap.exe` (~193 MB, standalone)
+- The site's download buttons use `releases/latest/download/<asset>` so they always point at the newest release with
+  the same asset names. To publish a new version: build the clean single-file exe, then
+  `gh release create vX.Y.Z dist\SulStrap.exe dist\SulStrap-win-x64.zip`.
+- Upstream `.github` workflows/templates were removed so Voidstrap's automation (signing, winget, Crowdin,
+  Discord, contributor bots) doesn't run on this fork. `.gitmodules` still points the submodules at KloBraticc's
+  public repos.
+
 ## What was changed for the rebrand
 
 - **Code, projects and namespaces:** `Voidstrap` → `SulStrap`, `voidstrap` → `sulstrap`, `VOIDSTRAP` → `SULSTRAP`
