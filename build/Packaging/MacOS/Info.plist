@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleDisplayName</key>
+  <string>SulStrap</string>
+  <key>CFBundleExecutable</key>
+  <string>SulStrap</string>
+  <key>CFBundleIconFile</key>
+  <string>SulStrap</string>
+  <key>CFBundleIdentifier</key>
+  <string>dev.sulstrap.desktop</string>
+  <key>CFBundleInfoDictionaryVersion</key>
+  <string>6.0</string>
+  <key>CFBundleName</key>
+  <string>SulStrap</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleShortVersionString</key>
+  <string>2.0.0.0</string>
+  <key>CFBundleVersion</key>
+  <string>2.0.0.0</string>
+  <key>LSMinimumSystemVersion</key>
+  <string>13.0</string>
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>Roblox Player</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>roblox</string>
+        <string>roblox-player</string>
+      </array>
+    </dict>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>Roblox Studio</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>roblox-studio</string>
+        <string>roblox-studio-auth</string>
+      </array>
+    </dict>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>SulStrap</string>
+      <key>CFBundleURLSchemes</key>
+      <array>
+        <string>sulstrap</string>
+      </array>
+    </dict>
+  </array>
+  <key>NSHighResolutionCapable</key>
+  <true/>
+  <key>NSAppleEventsUsageDescription</key>
+  <string>SulStrap shows the song playing in Spotify and lets you control it over Roblox.</string>
+</dict>
+</plist>

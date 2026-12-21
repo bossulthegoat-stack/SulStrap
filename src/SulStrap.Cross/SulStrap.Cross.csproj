@@ -1,0 +1,612 @@
+﻿<Project Sdk="LibreWPF.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework Condition="'$(SulStrapDotNet11)' == 'true'">net11.0-windows</TargetFramework>
+		<TargetFramework Condition="'$(SulStrapDotNet11)' != 'true'">net10.0-windows</TargetFramework>
+		<_ProGpuWpfManagedTransportRuntimeTfm Condition="'$(SulStrapDotNet11)' == 'true'">net10.0</_ProGpuWpfManagedTransportRuntimeTfm>
+		<_ProGpuWpfPortableWinFormsCompatRuntimeTfm Condition="'$(SulStrapDotNet11)' == 'true'">net10.0</_ProGpuWpfPortableWinFormsCompatRuntimeTfm>
+		<OutputType>WinExe</OutputType>
+		<StartupObject>SulStrap.Program</StartupObject>
+		<Nullable>enable</Nullable>
+		<LangVersion>latest</LangVersion>
+		<NeutralLanguage>en-US</NeutralLanguage>
+		<SatelliteResourceLanguages>en-US</SatelliteResourceLanguages>
+		<PublishTrimmed>false</PublishTrimmed>
+		<SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+		<ProGpuWpfSystemFormatsNrbfVersion>11.0.1</ProGpuWpfSystemFormatsNrbfVersion>
+		<BaseOutputPath Condition="'$(RuntimeIdentifier)' != '' And '$(SulStrapLinuxPackagingRoot)' == ''">bin-$(RuntimeIdentifier)\</BaseOutputPath>
+		<AssemblyName>SulStrap</AssemblyName>
+		<RootNamespace>SulStrap</RootNamespace>
+		<EnableDefaultItems>false</EnableDefaultItems>
+		<DefineConstants>$(DefineConstants);CROSSPLAT</DefineConstants>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<ProGpuWpfUsePortableFrameworkReferences>true</ProGpuWpfUsePortableFrameworkReferences>
+		<ProGpuWpfSystemSecurityCryptographyXmlVersion>10.0.13</ProGpuWpfSystemSecurityCryptographyXmlVersion>
+		<ProGpuWpfUsePortableWinFormsCompat>false</ProGpuWpfUsePortableWinFormsCompat>
+		<ProGpuWpfUseLibreWinForms>false</ProGpuWpfUseLibreWinForms>
+		<NoWarn>$(NoWarn);CS8305</NoWarn>
+		<SulStrapElfRid Condition="$(RuntimeIdentifier.StartsWith('linux')) Or $(RuntimeIdentifier.StartsWith('freebsd'))">true</SulStrapElfRid>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+		<PublishReadyToRun Condition="'$(PublishReadyToRun)' == ''">true</PublishReadyToRun>
+		<TieredPGO>false</TieredPGO>
+		<LinuxProGpuWpfAssembly>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\ProGPU.Wpf.dll</LinuxProGpuWpfAssembly>
+		<LinuxPresentationCoreAssembly>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\PresentationCore.dll</LinuxPresentationCoreAssembly>
+		<LinuxPresentationFrameworkAssembly>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\PresentationFramework.dll</LinuxPresentationFrameworkAssembly>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('freebsd'))">
+		<PublishReadyToRun Condition="'$(PublishReadyToRun)' == ''">false</PublishReadyToRun>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux'))">
+		<PublishReadyToRun Condition="'$(PublishReadyToRun)' == ''">false</PublishReadyToRun>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(SulStrapElfRid)' == 'true'">
+		<PublishSingleFile>true</PublishSingleFile>
+		<IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+		<IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+		<EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+		<PublishReadyToRun Condition="'$(PublishReadyToRun)' == ''">true</PublishReadyToRun>
+		<TieredPGO>false</TieredPGO>
+		<LinuxProGpuWpfAssembly>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\ProGPU.Wpf.dll</LinuxProGpuWpfAssembly>
+		<LinuxPresentationCoreAssembly>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\PresentationCore.dll</LinuxPresentationCoreAssembly>
+		<LinuxPresentationFrameworkAssembly>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\PresentationFramework.dll</LinuxPresentationFrameworkAssembly>
+		<LinuxWgpuLibrary>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\$(RuntimeIdentifier)\libwgpu_native.so</LinuxWgpuLibrary>
+		<LinuxGlfwLibrary>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\$(RuntimeIdentifier)\libglfw.so.3</LinuxGlfwLibrary>
+		<LinuxWgpuLibrary Condition="$(RuntimeIdentifier.StartsWith('freebsd'))">$(MSBuildProjectDirectory)\..\..\external\LibreWPF\freebsd-x64\libwgpu_native.so</LinuxWgpuLibrary>
+		<LinuxGlfwLibrary Condition="$(RuntimeIdentifier.StartsWith('freebsd'))">$(MSBuildProjectDirectory)\..\..\external\LibreWPF\freebsd-x64\libglfw.so.3</LinuxGlfwLibrary>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(SulStrapElfRid)' == 'true' And Exists('$(MSBuildProjectDirectory)\..\..\external\LibreWPF\$(RuntimeIdentifier)\libwgpu_native_gl.so')">
+		<None Include="$(MSBuildProjectDirectory)\..\..\external\LibreWPF\$(RuntimeIdentifier)\libwgpu_native_gl.so">
+			<Link>libwgpu_native_gl.so</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
+	<PropertyGroup Condition="'$(SulStrapElfRid)' == 'true'">
+		<LinuxEditorCompatLibrary>$(MSBuildProjectDirectory)\..\..\external\LibreWPF\libvoidstrapeditorcompat.so</LinuxEditorCompatLibrary>
+		<LinuxEditorCompatLibrary Condition="$(RuntimeIdentifier.EndsWith('-arm64'))">$(MSBuildProjectDirectory)\..\..\external\LibreWPF\linux-arm64\libvoidstrapeditorcompat.so</LinuxEditorCompatLibrary>
+		<LinuxEditorCompatLibrary Condition="($([MSBuild]::IsOSPlatform('Linux')) Or $([MSBuild]::IsOSPlatform('FreeBSD')))">$(BaseIntermediateOutputPath)editorcompat/$(RuntimeIdentifier)/libvoidstrapeditorcompat.so</LinuxEditorCompatLibrary>
+	</PropertyGroup>
+
+	<Target Name="BuildLinuxEditorCompat" BeforeTargets="PrepareForBuild" Condition="('$(SulStrapElfRid)' == 'true' And ($([MSBuild]::IsOSPlatform('Linux')) Or $([MSBuild]::IsOSPlatform('FreeBSD')))) And '$(SulStrapFreeBSDNativeDirectory)' == ''" Inputs="$(MSBuildProjectDirectory)/../../build/Packaging/Linux/editor-compat.c;$(MSBuildProjectDirectory)/../../build/Packaging/Linux/build-native-compat.sh" Outputs="$(LinuxEditorCompatLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/Linux/build-native-compat.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(LinuxEditorCompatLibrary)&quot;" />
+	</Target>
+
+	<PropertyGroup Condition="'$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx'))">
+		<VoidImageFileName Condition="'$(SulStrapElfRid)' == 'true'">libvoidimage.so</VoidImageFileName>
+		<VoidImageFileName Condition="$(RuntimeIdentifier.StartsWith('osx'))">libvoidimage.dylib</VoidImageFileName>
+		<VoidImageLibrary>$(BaseIntermediateOutputPath)voidimage/$(RuntimeIdentifier)/$(VoidImageFileName)</VoidImageLibrary>
+	</PropertyGroup>
+
+	<Target Name="BuildVoidImage" BeforeTargets="AssignTargetPaths" Condition="('$(VoidImageLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))) And '$(SulStrapFreeBSDNativeDirectory)' == ''" Inputs="$(MSBuildProjectDirectory)/../../native/voidimage/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidimage/Cargo.lock;@(VoidImageSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidimage.sh" Outputs="$(VoidImageLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-voidimage.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(VoidImageLibrary)&quot; &quot;$(BaseIntermediateOutputPath)voidimage/target&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux')) And $([MSBuild]::IsOSPlatform('Windows'))">
+		<SulStrapWslDistro Condition="'$(SulStrapWslDistro)' == ''">Ubuntu</SulStrapWslDistro>
+		<_VoidImageRootWin>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/../../'))</_VoidImageRootWin>
+		<_VoidImageLibraryWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(VoidImageLibrary)'))))</_VoidImageLibraryWin>
+		<_VoidImageTargetWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)voidimage/target'))))</_VoidImageTargetWin>
+		<_VoidImageRootWsl>/mnt/$(_VoidImageRootWin.Substring(0, 1).ToLowerInvariant())$(_VoidImageRootWin.Substring(2).Replace('%5C', '/'))</_VoidImageRootWsl>
+		<_VoidImageLibraryWsl>/mnt/$(_VoidImageLibraryWin.Substring(0, 1).ToLowerInvariant())$(_VoidImageLibraryWin.Substring(2).Replace('%5C', '/'))</_VoidImageLibraryWsl>
+		<_VoidImageTargetWsl>/mnt/$(_VoidImageTargetWin.Substring(0, 1).ToLowerInvariant())$(_VoidImageTargetWin.Substring(2).Replace('%5C', '/'))</_VoidImageTargetWsl>
+	</PropertyGroup>
+
+	<Target Name="BuildVoidImageThroughWsl" BeforeTargets="AssignTargetPaths" Condition="$(RuntimeIdentifier.StartsWith('linux')) And '$(DesignTimeBuild)' != 'true' And $([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../native/voidimage/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidimage/Cargo.lock;@(VoidImageSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidimage.sh" Outputs="$(VoidImageLibrary)">
+		<Exec Command="wsl.exe -d $(SulStrapWslDistro) -e bash &quot;$(_VoidImageRootWsl)build/Packaging/build-voidimage.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(_VoidImageLibraryWsl)&quot; &quot;$(_VoidImageTargetWsl)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="RequireLinuxVoidImage" DependsOnTargets="BuildVoidImage;BuildVoidImageThroughWsl" BeforeTargets="AssignTargetPaths" Condition="'$(SulStrapElfRid)' == 'true' And '$(DesignTimeBuild)' != 'true' And '$(SulStrapAllowMissingVoidImage)' != 'true'">
+		<Error Condition="!Exists('$(VoidImageLibrary)')" Text="libvoidimage.so was not built for $(RuntimeIdentifier). Linux builds cannot show any image without it. Install Rust (and WSL with Rust when building on Windows), or set SulStrapAllowMissingVoidImage=true to build anyway." />
+	</Target>
+
+	<ItemGroup>
+		<VoidImageSources Include="$(MSBuildProjectDirectory)/../../native/voidimage/src/**/*.rs" />
+	</ItemGroup>
+
+	<Target Name="IncludeVoidImage" DependsOnTargets="BuildVoidImage;BuildVoidImageThroughWsl;RequireLinuxVoidImage" BeforeTargets="AssignTargetPaths" Condition="'$(VoidImageLibrary)' != ''">
+		<ItemGroup>
+			<None Condition="Exists('$(VoidImageLibrary)')" Include="$(VoidImageLibrary)" Link="$(VoidImageFileName)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
+
+	<PropertyGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or '$(RuntimeIdentifier)' == 'linux-arm64'">
+		<VoidLayerLibrary>$(BaseIntermediateOutputPath)voidlayer/$(RuntimeIdentifier)/libsulstrap_overlay.so</VoidLayerLibrary>
+		<RiShadeLayerLibrary>$(BaseIntermediateOutputPath)rishade_layer/$(RuntimeIdentifier)/libsulstrap_rishade.so</RiShadeLayerLibrary>
+		<ReShadeOverlayLibrary>$(BaseIntermediateOutputPath)reshade_overlay/$(RuntimeIdentifier)/libsulstrap_reshade.so</ReShadeOverlayLibrary>
+	</PropertyGroup>
+
+	<ItemGroup Condition="'$(ReShadeOverlayLibrary)' != ''">
+		<ReShadeOverlaySources Include="$(MSBuildProjectDirectory)/../../native/reshade_overlay/src/**/*.cpp;$(MSBuildProjectDirectory)/../../native/reshade_overlay/src/**/*.hpp;$(MSBuildProjectDirectory)/../../native/reshade_overlay/src/**/*.h;$(MSBuildProjectDirectory)/../../native/reshade_overlay/src/**/*.c;$(MSBuildProjectDirectory)/../../native/reshade_overlay/tools/*.cpp;$(MSBuildProjectDirectory)/../../build/Packaging/build-reshade-overlay.sh" />
+	</ItemGroup>
+
+	<Target Name="BuildVoidLayer" BeforeTargets="AssignTargetPaths;PrepareResources" Condition="'$(VoidLayerLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../native/voidlayer/sulstrap_overlay.c;$(MSBuildProjectDirectory)/../../native/voidlayer/shaders.h;$(MSBuildProjectDirectory)/../../build/Packaging/build-voidlayer.sh" Outputs="$(VoidLayerLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-voidlayer.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(VoidLayerLibrary)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="BuildRiShadeLayer" BeforeTargets="AssignTargetPaths;PrepareResources" Condition="'$(RiShadeLayerLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../native/rishade_layer/graphics/vulkan/layer_entry.cc;$(MSBuildProjectDirectory)/../../native/rishade_layer/graphics/vulkan/sky_shaders.cc;$(MSBuildProjectDirectory)/../../build/Packaging/build-rishade-layer.sh" Outputs="$(RiShadeLayerLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-rishade-layer.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(RiShadeLayerLibrary)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="BuildReShadeOverlay" BeforeTargets="AssignTargetPaths;PrepareResources" Condition="'$(ReShadeOverlayLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))" Inputs="@(ReShadeOverlaySources)" Outputs="$(ReShadeOverlayLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-reshade-overlay.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(ReShadeOverlayLibrary)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="IncludeVoidLayer" DependsOnTargets="BuildVoidLayer;BuildRiShadeLayer;BuildReShadeOverlay" BeforeTargets="AssignTargetPaths;PrepareResources" Condition="'$(VoidLayerLibrary)' != ''">
+		<ItemGroup>
+			<EmbeddedResource Condition="Exists('$(VoidLayerLibrary)')" Include="$(VoidLayerLibrary)" LogicalName="SulStrap.Resources.Linux.libsulstrap_overlay.so" />
+			<EmbeddedResource Condition="Exists('$(RiShadeLayerLibrary)')" Include="$(RiShadeLayerLibrary)" LogicalName="SulStrap.Resources.Linux.libsulstrap_rishade.so" />
+			<EmbeddedResource Condition="Exists('$(ReShadeOverlayLibrary)')" Include="$(ReShadeOverlayLibrary)" LogicalName="SulStrap.Resources.Linux.libsulstrap_reshade.so" />
+			<EmbeddedResource Condition="Exists('$([System.IO.Path]::GetDirectoryName($(ReShadeOverlayLibrary)))/voidstrap-fxcheck')" Include="$([System.IO.Path]::GetDirectoryName($(ReShadeOverlayLibrary)))/voidstrap-fxcheck" LogicalName="SulStrap.Resources.Linux.voidstrap-fxcheck" />
+		</ItemGroup>
+	</Target>
+
+	<PropertyGroup Condition="'$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx'))">
+		<VoidClipFileName Condition="'$(SulStrapElfRid)' == 'true'">libvoidclip.so</VoidClipFileName>
+		<VoidClipFileName Condition="$(RuntimeIdentifier.StartsWith('osx'))">libvoidclip.dylib</VoidClipFileName>
+		<VoidClipLibrary>$(BaseIntermediateOutputPath)voidclip/$(RuntimeIdentifier)/$(VoidClipFileName)</VoidClipLibrary>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<VoidClipSources Include="$(MSBuildProjectDirectory)/../../native/voidclip/src/**/*.rs" />
+	</ItemGroup>
+
+	<Target Name="BuildVoidClip" BeforeTargets="AssignTargetPaths" Condition="('$(VoidClipLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))) And '$(SulStrapFreeBSDNativeDirectory)' == ''" Inputs="$(MSBuildProjectDirectory)/../../native/voidclip/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidclip/Cargo.lock;@(VoidClipSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidclip.sh" Outputs="$(VoidClipLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-voidclip.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(VoidClipLibrary)&quot; &quot;$(BaseIntermediateOutputPath)voidclip/target&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux')) And $([MSBuild]::IsOSPlatform('Windows'))">
+		<_VoidClipLibraryWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(VoidClipLibrary)'))))</_VoidClipLibraryWin>
+		<_VoidClipTargetWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)voidclip/target'))))</_VoidClipTargetWin>
+		<_VoidClipLibraryWsl>/mnt/$(_VoidClipLibraryWin.Substring(0, 1).ToLowerInvariant())$(_VoidClipLibraryWin.Substring(2).Replace('%5C', '/'))</_VoidClipLibraryWsl>
+		<_VoidClipTargetWsl>/mnt/$(_VoidClipTargetWin.Substring(0, 1).ToLowerInvariant())$(_VoidClipTargetWin.Substring(2).Replace('%5C', '/'))</_VoidClipTargetWsl>
+	</PropertyGroup>
+
+	<Target Name="BuildVoidClipThroughWsl" BeforeTargets="AssignTargetPaths" Condition="$(RuntimeIdentifier.StartsWith('linux')) And '$(DesignTimeBuild)' != 'true' And $([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../native/voidclip/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidclip/Cargo.lock;@(VoidClipSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidclip.sh" Outputs="$(VoidClipLibrary)">
+		<Exec Command="wsl.exe -d $(SulStrapWslDistro) -e bash &quot;$(_VoidImageRootWsl)build/Packaging/build-voidclip.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(_VoidClipLibraryWsl)&quot; &quot;$(_VoidClipTargetWsl)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="IncludeVoidClip" DependsOnTargets="BuildVoidClip;BuildVoidClipThroughWsl" BeforeTargets="AssignTargetPaths" Condition="'$(VoidClipLibrary)' != ''">
+		<ItemGroup>
+			<None Condition="Exists('$(VoidClipLibrary)')" Include="$(VoidClipLibrary)" Link="$(VoidClipFileName)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
+
+	<PropertyGroup Condition="'$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx'))">
+		<VoidRpcFileName Condition="'$(SulStrapElfRid)' == 'true'">libvoidrpc.so</VoidRpcFileName>
+		<VoidRpcFileName Condition="$(RuntimeIdentifier.StartsWith('osx'))">libvoidrpc.dylib</VoidRpcFileName>
+		<VoidRpcLibrary>$(BaseIntermediateOutputPath)voidrpc/$(RuntimeIdentifier)/$(VoidRpcFileName)</VoidRpcLibrary>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<VoidRpcSources Include="$(MSBuildProjectDirectory)/../../native/voidrpc/src/**/*.rs" />
+	</ItemGroup>
+
+	<Target Name="BuildVoidRpc" BeforeTargets="AssignTargetPaths" Condition="('$(VoidRpcLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))) And '$(SulStrapFreeBSDNativeDirectory)' == ''" Inputs="$(MSBuildProjectDirectory)/../../native/voidrpc/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidrpc/Cargo.lock;@(VoidRpcSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidrpc.sh" Outputs="$(VoidRpcLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-voidrpc.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(VoidRpcLibrary)&quot; &quot;$(BaseIntermediateOutputPath)voidrpc/target&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux')) And $([MSBuild]::IsOSPlatform('Windows'))">
+		<_VoidRpcLibraryWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(VoidRpcLibrary)'))))</_VoidRpcLibraryWin>
+		<_VoidRpcTargetWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)voidrpc/target'))))</_VoidRpcTargetWin>
+		<_VoidRpcLibraryWsl>/mnt/$(_VoidRpcLibraryWin.Substring(0, 1).ToLowerInvariant())$(_VoidRpcLibraryWin.Substring(2).Replace('%5C', '/'))</_VoidRpcLibraryWsl>
+		<_VoidRpcTargetWsl>/mnt/$(_VoidRpcTargetWin.Substring(0, 1).ToLowerInvariant())$(_VoidRpcTargetWin.Substring(2).Replace('%5C', '/'))</_VoidRpcTargetWsl>
+	</PropertyGroup>
+
+	<Target Name="BuildVoidRpcThroughWsl" BeforeTargets="AssignTargetPaths" Condition="$(RuntimeIdentifier.StartsWith('linux')) And '$(DesignTimeBuild)' != 'true' And $([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../native/voidrpc/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidrpc/Cargo.lock;@(VoidRpcSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidrpc.sh" Outputs="$(VoidRpcLibrary)">
+		<Exec Command="wsl.exe -d $(SulStrapWslDistro) -e bash &quot;$(_VoidImageRootWsl)build/Packaging/build-voidrpc.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(_VoidRpcLibraryWsl)&quot; &quot;$(_VoidRpcTargetWsl)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="IncludeVoidRpc" DependsOnTargets="BuildVoidRpc;BuildVoidRpcThroughWsl" BeforeTargets="AssignTargetPaths" Condition="'$(VoidRpcLibrary)' != ''">
+		<ItemGroup>
+			<None Condition="Exists('$(VoidRpcLibrary)')" Include="$(VoidRpcLibrary)" Link="$(VoidRpcFileName)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
+
+	<PropertyGroup Condition="'$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx'))">
+		<VoidLogFileName Condition="'$(SulStrapElfRid)' == 'true'">libvoidlog.so</VoidLogFileName>
+		<VoidLogFileName Condition="$(RuntimeIdentifier.StartsWith('osx'))">libvoidlog.dylib</VoidLogFileName>
+		<VoidLogLibrary>$(BaseIntermediateOutputPath)voidlog/$(RuntimeIdentifier)/$(VoidLogFileName)</VoidLogLibrary>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<VoidLogSources Include="$(MSBuildProjectDirectory)/../../native/voidlog/src/**/*.rs" />
+	</ItemGroup>
+
+	<Target Name="BuildVoidLog" BeforeTargets="AssignTargetPaths" Condition="('$(VoidLogLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))) And '$(SulStrapFreeBSDNativeDirectory)' == ''" Inputs="$(MSBuildProjectDirectory)/../../native/voidlog/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidlog/Cargo.lock;@(VoidLogSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidlog.sh" Outputs="$(VoidLogLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-voidlog.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(VoidLogLibrary)&quot; &quot;$(BaseIntermediateOutputPath)voidlog/target&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux')) And $([MSBuild]::IsOSPlatform('Windows'))">
+		<_VoidLogLibraryWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(VoidLogLibrary)'))))</_VoidLogLibraryWin>
+		<_VoidLogTargetWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)voidlog/target'))))</_VoidLogTargetWin>
+		<_VoidLogLibraryWsl>/mnt/$(_VoidLogLibraryWin.Substring(0, 1).ToLowerInvariant())$(_VoidLogLibraryWin.Substring(2).Replace('%5C', '/'))</_VoidLogLibraryWsl>
+		<_VoidLogTargetWsl>/mnt/$(_VoidLogTargetWin.Substring(0, 1).ToLowerInvariant())$(_VoidLogTargetWin.Substring(2).Replace('%5C', '/'))</_VoidLogTargetWsl>
+	</PropertyGroup>
+
+	<Target Name="BuildVoidLogThroughWsl" BeforeTargets="AssignTargetPaths" Condition="$(RuntimeIdentifier.StartsWith('linux')) And '$(DesignTimeBuild)' != 'true' And $([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../native/voidlog/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidlog/Cargo.lock;@(VoidLogSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidlog.sh" Outputs="$(VoidLogLibrary)">
+		<Exec Command="wsl.exe -d $(SulStrapWslDistro) -e bash &quot;$(_VoidImageRootWsl)build/Packaging/build-voidlog.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(_VoidLogLibraryWsl)&quot; &quot;$(_VoidLogTargetWsl)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="IncludeVoidLog" DependsOnTargets="BuildVoidLog;BuildVoidLogThroughWsl" BeforeTargets="AssignTargetPaths" Condition="'$(VoidLogLibrary)' != ''">
+		<ItemGroup>
+			<None Condition="Exists('$(VoidLogLibrary)')" Include="$(VoidLogLibrary)" Link="$(VoidLogFileName)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
+
+	<PropertyGroup Condition="'$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx'))">
+		<VoidStateFileName Condition="'$(SulStrapElfRid)' == 'true'">libvoidstate.so</VoidStateFileName>
+		<VoidStateFileName Condition="$(RuntimeIdentifier.StartsWith('osx'))">libvoidstate.dylib</VoidStateFileName>
+		<VoidStateLibrary>$(BaseIntermediateOutputPath)voidstate/$(RuntimeIdentifier)/$(VoidStateFileName)</VoidStateLibrary>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(SulStrapFreeBSDNativeDirectory)' != ''">
+		<LinuxWgpuLibrary>$(SulStrapFreeBSDNativeDirectory)libwgpu_native.so</LinuxWgpuLibrary>
+		<LinuxGlfwLibrary>$(SulStrapFreeBSDNativeDirectory)libglfw.so.3</LinuxGlfwLibrary>
+		<LinuxEditorCompatLibrary>$(SulStrapFreeBSDNativeDirectory)libvoidstrapeditorcompat.so</LinuxEditorCompatLibrary>
+		<VoidImageLibrary>$(SulStrapFreeBSDNativeDirectory)$(VoidImageFileName)</VoidImageLibrary>
+		<VoidClipLibrary>$(SulStrapFreeBSDNativeDirectory)$(VoidClipFileName)</VoidClipLibrary>
+		<VoidRpcLibrary>$(SulStrapFreeBSDNativeDirectory)$(VoidRpcFileName)</VoidRpcLibrary>
+		<VoidLogLibrary>$(SulStrapFreeBSDNativeDirectory)$(VoidLogFileName)</VoidLogLibrary>
+		<VoidStateLibrary>$(SulStrapFreeBSDNativeDirectory)$(VoidStateFileName)</VoidStateLibrary>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<VoidStateSources Include="$(MSBuildProjectDirectory)/../../native/voidstate/src/**/*.rs" />
+	</ItemGroup>
+
+	<Target Name="BuildVoidState" BeforeTargets="AssignTargetPaths" Condition="('$(VoidStateLibrary)' != '' And '$(DesignTimeBuild)' != 'true' And !$([MSBuild]::IsOSPlatform('Windows'))) And '$(SulStrapFreeBSDNativeDirectory)' == ''" Inputs="$(MSBuildProjectDirectory)/../../native/voidstate/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidstate/Cargo.lock;@(VoidStateSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidstate.sh" Outputs="$(VoidStateLibrary)">
+		<Exec Command="bash &quot;$(MSBuildProjectDirectory)/../../build/Packaging/build-voidstate.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(VoidStateLibrary)&quot; &quot;$(BaseIntermediateOutputPath)voidstate/target&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('linux')) And $([MSBuild]::IsOSPlatform('Windows'))">
+		<_VoidStateLibraryWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(VoidStateLibrary)'))))</_VoidStateLibraryWin>
+		<_VoidStateTargetWin>$([System.IO.Path]::GetFullPath($([System.IO.Path]::Combine('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)voidstate/target'))))</_VoidStateTargetWin>
+		<_VoidStateLibraryWsl>/mnt/$(_VoidStateLibraryWin.Substring(0, 1).ToLowerInvariant())$(_VoidStateLibraryWin.Substring(2).Replace('%5C', '/'))</_VoidStateLibraryWsl>
+		<_VoidStateTargetWsl>/mnt/$(_VoidStateTargetWin.Substring(0, 1).ToLowerInvariant())$(_VoidStateTargetWin.Substring(2).Replace('%5C', '/'))</_VoidStateTargetWsl>
+	</PropertyGroup>
+
+	<Target Name="BuildVoidStateThroughWsl" BeforeTargets="AssignTargetPaths" Condition="$(RuntimeIdentifier.StartsWith('linux')) And '$(DesignTimeBuild)' != 'true' And $([MSBuild]::IsOSPlatform('Windows'))" Inputs="$(MSBuildProjectDirectory)/../../native/voidstate/Cargo.toml;$(MSBuildProjectDirectory)/../../native/voidstate/Cargo.lock;@(VoidStateSources);$(MSBuildProjectDirectory)/../../build/Packaging/build-voidstate.sh" Outputs="$(VoidStateLibrary)">
+		<Exec Command="wsl.exe -d $(SulStrapWslDistro) -e bash &quot;$(_VoidImageRootWsl)build/Packaging/build-voidstate.sh&quot; &quot;$(RuntimeIdentifier)&quot; &quot;$(_VoidStateLibraryWsl)&quot; &quot;$(_VoidStateTargetWsl)&quot;" IgnoreExitCode="true" IgnoreStandardErrorWarningFormat="true" />
+	</Target>
+
+	<Target Name="IncludeVoidState" DependsOnTargets="BuildVoidState;BuildVoidStateThroughWsl" BeforeTargets="AssignTargetPaths" Condition="'$(VoidStateLibrary)' != ''">
+		<ItemGroup>
+			<None Condition="Exists('$(VoidStateLibrary)')" Include="$(VoidStateLibrary)" Link="$(VoidStateFileName)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
+
+	<ItemGroup Condition="'$(SulStrapElfRid)' == 'true'">
+		<None Include="$(MSBuildProjectDirectory)\..\..\external\LibreWPF\GLFW-LICENSE.txt" Condition="Exists('$(LinuxGlfwLibrary)')">
+			<Link>GLFW-LICENSE.txt</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+		<None Include="$(LinuxEditorCompatLibrary)">
+			<Link>libvoidstrapeditorcompat.so</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
+	<ItemGroup Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+		<None Include="$(MSBuildProjectDirectory)\..\..\external\LibreWPF\osx\libvoidstrapeditorcompat.dylib">
+			<Link>libvoidstrapeditorcompat.dylib</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx'))">
+		<None Include="$(MSBuildProjectDirectory)\..\..\external\LibreWPF\System.Windows.Forms.dll">
+			<Link>System.Windows.Forms.dll</Link>
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+			<CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+		</None>
+	</ItemGroup>
+
+	<Target Name="BundleManagedTransportAssets" BeforeTargets="_ComputeFilesToBundle" DependsOnTargets="_ProGpuWpfSdkPublishManagedTransportRuntimeAssets" Condition="'$(PublishSingleFile)' == 'true'" />
+
+	<ItemGroup>
+		<TrimmerRootAssembly Include="SulStrap" />
+		<TrimmerRootAssembly Include="PresentationFramework" />
+		<TrimmerRootAssembly Include="PresentationCore" />
+		<TrimmerRootAssembly Include="PresentationUI" />
+		<TrimmerRootAssembly Include="WindowsBase" />
+		<TrimmerRootAssembly Include="System.Xaml" />
+		<TrimmerRootAssembly Include="UIAutomationProvider" />
+		<TrimmerRootAssembly Include="UIAutomationTypes" />
+		<TrimmerRootAssembly Include="Wpf.Ui" />
+		<TrimmerRootAssembly Include="RinColorPicker" />
+		<TrimmerRootAssembly Include="Newtonsoft.Json" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<Compile Include="*.cs" />
+		<Compile Visible="false" Include="..\SulStrap.App\**\*.cs" Exclude="..\SulStrap.App\obj\**;..\SulStrap.App\obj-*\**;..\SulStrap.App\bin\**;..\SulStrap.App\bin-*\**;..\SulStrap.App\UI\Elements\RobloxWeb\**;..\SulStrap.App\UI\Elements\Controls\InlineVideoPlayer.xaml.cs;..\SulStrap.App\UI\Elements\ContextMenu\Web\**;..\SulStrap.App\UI\Elements\Bootstrapper\ProgressDialog*.cs;..\SulStrap.App\UI\Elements\Bootstrapper\LegacyDialog*.cs;..\SulStrap.App\UI\Elements\Bootstrapper\VistaDialog*.cs;..\SulStrap.App\UI\Elements\Bootstrapper\Base\WinFormsDialogBase.cs;..\SulStrap.App\Integrations\RiShade\RiShadeWgc.cs;..\SulStrap.App\Integrations\RiShade\RiShadeWinRtStubs*.cs" />
+		<Page Visible="false" Include="..\SulStrap.App\**\*.xaml" Exclude="..\SulStrap.App\obj\**;..\SulStrap.App\obj-*\**;..\SulStrap.App\bin\**;..\SulStrap.App\bin-*\**;..\SulStrap.App\App.xaml;..\SulStrap.App\UI\Elements\RobloxWeb\**;..\SulStrap.App\UI\Elements\Controls\InlineVideoPlayer.xaml;..\SulStrap.App\UI\Elements\ContextMenu\Web\**;..\SulStrap.App\UI\Elements\About\MainWindow.xaml" />
+		<Page Include="Xaml\AboutMainWindow.xaml" />
+		<ApplicationDefinition Visible="false" Include="..\SulStrap.App\App.xaml">
+			<Link>App.xaml</Link>
+		</ApplicationDefinition>
+	</ItemGroup>
+
+	<ItemGroup>
+		<EmbeddedResource Visible="false" Include="..\SulStrap.App\Resources\**\*" Exclude="..\SulStrap.App\Resources\**\*.cs;..\SulStrap.App\Resources\**\*.ico;..\SulStrap.App\Resources\**\*.jpg;..\SulStrap.App\Resources\**\*.png;..\SulStrap.App\Resources\Fonts\Montserrat-*.ttf;..\SulStrap.App\Resources\Fonts\NotoSansThai-*.ttf;..\SulStrap.App\Resources\Fonts\Rubik-*.ttf">
+			<Link>Resources\%(RecursiveDir)%(Filename)%(Extension)</Link>
+		</EmbeddedResource>
+		<EmbeddedResource Visible="false" Include="..\SulStrap.App\Resources\Mods\Cursor\**\*.png">
+			<Link>Resources\Mods\Cursor\%(RecursiveDir)%(Filename)%(Extension)</Link>
+		</EmbeddedResource>
+		<EmbeddedResource Visible="false" Include="..\SulStrap.App\Properties\*.resx">
+			<Link>Properties\%(Filename)%(Extension)</Link>
+		</EmbeddedResource>
+		<EmbeddedResource Visible="false" Include="..\SulStrap.App\UI\Style\*.xshd">
+			<Link>UI\Style\%(Filename)%(Extension)</Link>
+		</EmbeddedResource>
+	</ItemGroup>
+
+	<ItemGroup>
+		<Resource Visible="false" Include="..\SulStrap.App\SulStrap.ico">
+			<Link>SulStrap.ico</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\SulStrap.png">
+			<Link>SulStrap.png</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\RobloxVngIcon.png">
+			<Link>Resources\RobloxVngIcon.png</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\Checkmark.ico;..\SulStrap.App\Resources\CrossMark.ico;..\SulStrap.App\Resources\Icon2008.ico;..\SulStrap.App\Resources\Icon2011.ico;..\SulStrap.App\Resources\Icon2017.ico;..\SulStrap.App\Resources\Icon2019.ico;..\SulStrap.App\Resources\Icon2022.ico;..\SulStrap.App\Resources\IconEarly2015.ico;..\SulStrap.App\Resources\IconLate2015.ico;..\SulStrap.App\Resources\IconSulStrap.ico;..\SulStrap.App\Resources\Erik.png;..\SulStrap.App\Resources\ImportSourceCorestrap.png;..\SulStrap.App\Resources\ImportSourceFishstrap.png;..\SulStrap.App\Resources\DotNetLogo.png;..\SulStrap.App\Resources\RobloxFace.png;..\SulStrap.App\Resources\RobloxPlayerIcon.png;..\SulStrap.App\Resources\ManagerPlayerPoster.jpg;..\SulStrap.App\Resources\ManagerStudioPoster.jpg;..\SulStrap.App\Resources\RobloxStudioIcon.png;..\SulStrap.App\Resources\SoberIcon.png;..\SulStrap.App\Resources\RosemaryIcon.png;..\SulStrap.App\Resources\VinegarIcon.png;..\SulStrap.App\Resources\MocktailIcon.png;..\SulStrap.App\Resources\ReShadeIcon.png">
+			<Link>Resources\%(Filename)%(Extension)</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\BootstrapperStyles\ByfronDialog\ByfronLogoDark.jpg;..\SulStrap.App\Resources\BootstrapperStyles\ByfronDialog\ByfronLogoLight.jpg;..\SulStrap.App\Resources\BootstrapperStyles\ByfronDialog\Matt.png">
+			<Link>Resources\BootstrapperStyles\ByfronDialog\%(Filename)%(Extension)</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\CommunityMods\*.png">
+			<Link>Resources\CommunityMods\%(Filename)%(Extension)</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\Fonts\NotoSansThai-VariableFont_wdth,wght.ttf;..\SulStrap.App\Resources\Fonts\Rubik-VariableFont_wght.ttf">
+			<Link>Resources\Fonts\%(Filename)%(Extension)</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\..\external\wpfui\src\Wpf.Ui\Fonts\Source\FluentSystemIcons-Regular.ttf">
+			<Link>Resources\Fonts\SymbolIcons\FluentSystemIcons-Regular.ttf</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\..\external\wpfui\src\Wpf.Ui\Fonts\Source\FluentSystemIcons-Filled.ttf">
+			<Link>Resources\Fonts\SymbolIcons\FluentSystemIcons-Filled.ttf</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\MessageBox\Error.png;..\SulStrap.App\Resources\MessageBox\Information.png;..\SulStrap.App\Resources\MessageBox\Question.png;..\SulStrap.App\Resources\MessageBox\Warning.png">
+			<Link>Resources\MessageBox\%(Filename)%(Extension)</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\Flags\*.png">
+			<Link>Resources\Flags\%(Filename)%(Extension)</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\Mods\Cursor\**\*.png">
+			<Link>Resources\Mods\Cursor\%(RecursiveDir)%(Filename)%(Extension)</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\MocktailConfig.example.yaml">
+			<Link>Resources\MocktailConfig.example.yaml</Link>
+		</Resource>
+		<Resource Visible="false" Include="..\SulStrap.App\Resources\AppImages\*.png">
+			<Link>Resources\AppImages\%(Filename)%(Extension)</Link>
+		</Resource>
+	</ItemGroup>
+
+	<ItemGroup>
+		<RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="72.1.0.3" Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or '$(RuntimeIdentifier)' == 'linux-arm64'" />
+		<RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" Condition="$(RuntimeIdentifier.StartsWith('linux'))" />
+		<RuntimeHostConfigurationOption Include="Switch.System.Windows.Controls.Text.UseAdornerForTextboxSelectionRendering" Value="true" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
+		<PackageReference Include="Konscious.Security.Cryptography.Argon2" Version="1.3.1" />
+		<PackageReference Include="Jint" Version="4.18.2" />
+		<PackageReference Include="Markdig" Version="1.6.0" />
+		<PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="72.1.0.3" Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or '$(RuntimeIdentifier)' == 'linux-arm64'" />
+		<PackageReference Include="Microsoft.ML.OnnxRuntime.Managed" Version="1.24.4" />
+		<PackageReference Include="Microsoft.Windows.CsWin32" Version="0.3.371">
+			<PrivateAssets>all</PrivateAssets>
+			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
+		<PackageReference Include="NAudio" Version="3.3.0" />
+		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+		<PackageReference Include="Nefarius.ViGEm.Client" Version="1.21.256" />
+		<PackageReference Include="Concentus.Oggfile" Version="1.0.7" />
+		<PackageReference Include="NVorbis" Version="0.10.5" />
+		<PackageReference Include="OggVorbisEncoder" Version="1.2.2" />
+		<PackageReference Include="securifybv.ShellLink" Version="0.1.0" />
+		<PackageReference Include="SharpZipLib" Version="1.4.2" />
+		<PackageReference Include="System.Drawing.Common" Version="11.0.1" />
+		<PackageReference Include="System.Management" Version="11.0.1" />
+		<PackageReference Include="System.Resources.Extensions" Version="11.0.1" />
+		<PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />
+		<PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+		<PackageReference Include="Vortice.DirectComposition" Version="3.8.3" />
+		<PackageReference Include="Vortice.DXGI" Version="3.8.3" />
+		<PackageReference Include="Vortice.MediaFoundation" Version="3.8.3" />
+		<PackageReference Include="WpfAnimatedGif" Version="2.0.2" />
+		<PackageReference Include="Openize.Drako" Version="26.2.0" />
+		<PackageReference Include="ZstdSharp.Port" Version="0.9.1" />
+		<PackageReference Include="Tmds.DBus" Version="0.95.2" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AdditionalFiles Visible="false" Include="..\SulStrap.App\NativeMethods.txt" Link="NativeMethods.txt" />
+		<ProjectReference Include="..\SulStrap.Core\SulStrap.Core.csproj" />
+		<ProjectReference Include="..\SulStrap.Platform.Abstractions\SulStrap.Platform.Abstractions.csproj" />
+		<ProjectReference Include="..\SulStrap.Platform.Linux\SulStrap.Platform.Linux.csproj" />
+		<ProjectReference Include="..\SulStrap.Platform.MacOS\SulStrap.Platform.MacOS.csproj" />
+		<ProjectReference Include="..\..\external\wpfui\src\Wpf.Ui\Wpf.Ui.Cross.csproj" />
+		<ProjectReference Include="..\..\external\RinColorPicker\src\RinColorPicker\RinColorPicker.Cross.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<AssemblyAttribute Include="SulStrap.Models.Attributes.BuildMetadataAttribute">
+			<_Parameter1>1970-01-01T00:00:00Z</_Parameter1>
+			<_Parameter2></_Parameter2>
+			<_Parameter3>$(CommitHash)</_Parameter3>
+			<_Parameter4>$(CommitRef)</_Parameter4>
+		</AssemblyAttribute>
+	</ItemGroup>
+
+	<Target Name="StripWindowsDesktopFrameworkRefs" AfterTargets="ResolvePackageAssets" BeforeTargets="AddTransitiveFrameworkReferences">
+		<ItemGroup>
+			<TransitiveFrameworkReference Remove="@(TransitiveFrameworkReference)" Condition="$([System.String]::Copy('%(TransitiveFrameworkReference.Identity)').Contains('WindowsDesktop'))" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="StripWindowsDesktopDirectRefs" BeforeTargets="ProcessFrameworkReferences">
+		<ItemGroup>
+			<FrameworkReference Remove="@(FrameworkReference)" Condition="$([System.String]::Copy('%(FrameworkReference.Identity)').Contains('WindowsDesktop'))" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="StripPublishExtras" AfterTargets="ComputeResolvedFilesToPublishList">
+		<ItemGroup>
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.xml' Or '%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="$([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('libmscordaccore')) Or $([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('libmscordbi')) Or $([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('mscordaccore')) Or $([System.String]::Copy('%(ResolvedFileToPublish.Filename)').StartsWith('mscordbi'))" />
+		</ItemGroup>
+	</Target>
+
+  <Target Name="RemoveDuplicatePortableCoreAssemblies" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <_SulStrapDuplicatePublishFile Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'System.Private.Windows.Core.dll' And $([System.String]::Copy('%(ResolvedFileToPublish.Identity)').Contains('librewpf.transport'))" />
+      <ResolvedFileToPublish Remove="@(_SulStrapDuplicatePublishFile)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="RemoveDuplicateBundleAssemblies" AfterTargets="_ComputeFilesToBundle" Condition="'$(PublishSingleFile)' == 'true'">
+    <ItemGroup>
+      <_SulStrapDuplicateBundleFile Include="@(_FilesToBundle)" Condition="'%(_FilesToBundle.Filename)%(_FilesToBundle.Extension)' == 'System.Private.Windows.Core.dll' And $([System.String]::Copy('%(_FilesToBundle.Identity)').Contains('librewpf.transport'))" />
+      <_FilesToBundle Remove="@(_SulStrapDuplicateBundleFile)" />
+    </ItemGroup>
+  </Target>
+
+	<Target Name="ReplaceLinuxProGpuWpfOutput" AfterTargets="ResolveReferences" BeforeTargets="CopyFilesToOutputDirectory" Condition="('$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx')))">
+		<ItemGroup>
+			<ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)' == 'ProGPU.Wpf.dll'" />
+			<ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)' == 'PresentationCore.dll'" />
+			<ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)" Condition="'%(ReferenceCopyLocalPaths.Filename)%(ReferenceCopyLocalPaths.Extension)' == 'PresentationFramework.dll'" />
+			<ReferenceCopyLocalPaths Include="$(LinuxProGpuWpfAssembly)" />
+			<ReferenceCopyLocalPaths Include="$(LinuxPresentationCoreAssembly)" />
+			<ReferenceCopyLocalPaths Include="$(LinuxPresentationFrameworkAssembly)" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="CopyLinuxProGpuWpfOutput" AfterTargets="_ProGpuWpfSdkCopyPackageRuntimeAssets" Condition="('$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx')))">
+		<Copy SourceFiles="$(LinuxProGpuWpfAssembly);$(LinuxPresentationCoreAssembly);$(LinuxPresentationFrameworkAssembly)" DestinationFiles="$(TargetDir)ProGPU.Wpf.dll;$(TargetDir)PresentationCore.dll;$(TargetDir)PresentationFramework.dll" SkipUnchangedFiles="false" />
+	</Target>
+
+	<Target Name="ReplaceLinuxProGpuWpfPublish" AfterTargets="_ProGpuWpfSdkPublishManagedTransportRuntimeAssets" Condition="('$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx')))">
+		<ItemGroup>
+			<_SulStrapSystemEventsPackage Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'Microsoft.Win32.SystemEvents.dll' And '%(ResolvedFileToPublish.NuGetPackageId)' == 'Microsoft.Win32.SystemEvents'" />
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'@(_SulStrapSystemEventsPackage)' != '' And '%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'Microsoft.Win32.SystemEvents.dll' And $([System.String]::Copy('%(ResolvedFileToPublish.Identity)').Contains('librewpf.transport'))" />
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'ProGPU.Wpf.dll'" />
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'PresentationCore.dll'" />
+			<ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'PresentationFramework.dll'" />
+			<ResolvedFileToPublish Include="$(LinuxProGpuWpfAssembly)" RelativePath="ProGPU.Wpf.dll" CopyToPublishDirectory="PreserveNewest" />
+			<ResolvedFileToPublish Include="$(LinuxPresentationCoreAssembly)" RelativePath="PresentationCore.dll" CopyToPublishDirectory="PreserveNewest" />
+			<ResolvedFileToPublish Include="$(LinuxPresentationFrameworkAssembly)" RelativePath="PresentationFramework.dll" CopyToPublishDirectory="PreserveNewest" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="PrepareLinuxReadyToRunInputs" BeforeTargets="_PrepareForReadyToRunCompilation" DependsOnTargets="_ProGpuWpfSdkPublishManagedTransportRuntimeAssets" Condition="('$(SulStrapElfRid)' == 'true' Or $(RuntimeIdentifier.StartsWith('osx'))) And '$(PublishReadyToRun)' == 'true'">
+		<ItemGroup>
+			<_SulStrapReadyToRunDuplicate Include="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' == 'System.Private.Windows.Core.dll' And $([System.String]::Copy('%(ResolvedFileToPublish.Identity)').Contains('librewpf.transport'))" />
+			<ResolvedFileToPublish Remove="@(_SulStrapReadyToRunDuplicate)" />
+			<ResolvedFileToPublish Condition="'%(ResolvedFileToPublish.Extension)' == '.dll' And '%(ResolvedFileToPublish.PostprocessAssembly)' != 'true' And '%(ResolvedFileToPublish.RelativePath)' == '%(ResolvedFileToPublish.Filename)%(ResolvedFileToPublish.Extension)' And !$([System.String]::Copy('%(ResolvedFileToPublish.Filename)').EndsWith('.resources'))">
+				<PostprocessAssembly>true</PostprocessAssembly>
+			</ResolvedFileToPublish>
+		</ItemGroup>
+	</Target>
+
+	<Target Name="ReplaceLinuxProGpuWpfBundle" AfterTargets="_ComputeFilesToBundle" Condition="'$(SulStrapElfRid)' == 'true' And '$(PublishSingleFile)' == 'true' And '$(PublishReadyToRun)' != 'true'">
+		<ItemGroup>
+			<_FilesToBundle Remove="@(_FilesToBundle)" Condition="'%(_FilesToBundle.Filename)%(_FilesToBundle.Extension)' == 'ProGPU.Wpf.dll'" />
+			<_FilesToBundle Remove="@(_FilesToBundle)" Condition="'%(_FilesToBundle.Filename)%(_FilesToBundle.Extension)' == 'PresentationCore.dll'" />
+			<_FilesToBundle Remove="@(_FilesToBundle)" Condition="'%(_FilesToBundle.Filename)%(_FilesToBundle.Extension)' == 'PresentationFramework.dll'" />
+			<_FilesToBundle Include="$(LinuxProGpuWpfAssembly)" RelativePath="ProGPU.Wpf.dll" />
+			<_FilesToBundle Include="$(LinuxPresentationCoreAssembly)" RelativePath="PresentationCore.dll" />
+			<_FilesToBundle Include="$(LinuxPresentationFrameworkAssembly)" RelativePath="PresentationFramework.dll" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="UseVendoredLinuxGlfw" AfterTargets="ResolvePackageAssets" Condition="$(RuntimeIdentifier.StartsWith('linux')) And Exists('$(LinuxGlfwLibrary)')">
+		<ItemGroup>
+			<_SulStrapPackagedGlfwRuntime Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.Filename)%(RuntimeCopyLocalItems.Extension)' == 'libglfw.so.3'" />
+			<RuntimeCopyLocalItems Remove="@(_SulStrapPackagedGlfwRuntime)" />
+			<RuntimeCopyLocalItems Include="@(_SulStrapPackagedGlfwRuntime->'$(LinuxGlfwLibrary)')" />
+			<_SulStrapPackagedGlfwNative Include="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.Filename)%(NativeCopyLocalItems.Extension)' == 'libglfw.so.3'" />
+			<NativeCopyLocalItems Remove="@(_SulStrapPackagedGlfwNative)" />
+			<NativeCopyLocalItems Include="@(_SulStrapPackagedGlfwNative->'$(LinuxGlfwLibrary)')" />
+		</ItemGroup>
+	</Target>
+
+	<Target Name="UseVendoredLinuxWgpu" AfterTargets="ResolvePackageAssets" Condition="$(RuntimeIdentifier.StartsWith('linux')) And Exists('$(LinuxWgpuLibrary)')">
+		<ItemGroup>
+			<_SulStrapPackagedWgpuRuntime Include="@(RuntimeCopyLocalItems)" Condition="'%(RuntimeCopyLocalItems.Filename)%(RuntimeCopyLocalItems.Extension)' == 'libwgpu_native.so'" />
+			<RuntimeCopyLocalItems Remove="@(_SulStrapPackagedWgpuRuntime)" />
+			<RuntimeCopyLocalItems Include="@(_SulStrapPackagedWgpuRuntime->'$(LinuxWgpuLibrary)')" />
+			<_SulStrapPackagedWgpuNative Include="@(NativeCopyLocalItems)" Condition="'%(NativeCopyLocalItems.Filename)%(NativeCopyLocalItems.Extension)' == 'libwgpu_native.so'" />
+			<NativeCopyLocalItems Remove="@(_SulStrapPackagedWgpuNative)" />
+			<NativeCopyLocalItems Include="@(_SulStrapPackagedWgpuNative->'$(LinuxWgpuLibrary)')" />
+		</ItemGroup>
+	</Target>
+
+	<ItemGroup Condition="$(RuntimeIdentifier.StartsWith('freebsd'))">
+		<None Include="$(LinuxWgpuLibrary)" Condition="Exists('$(LinuxWgpuLibrary)')" Link="libwgpu_native.so" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+		<None Include="$(LinuxGlfwLibrary)" Condition="Exists('$(LinuxGlfwLibrary)')" Link="libglfw.so.3" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<Target Name="RequireFreeBSDX64" BeforeTargets="PrepareForBuild" Condition="$(RuntimeIdentifier.StartsWith('freebsd')) And !$(RuntimeIdentifier.EndsWith('-x64'))">
+		<Error Text="Only freebsd-x64 builds are supported. The FreeBSD native libraries are built for x64." />
+	</Target>
+
+	<Target Name="RequireFreeBSDGraphicsLibraries" BeforeTargets="AssignTargetPaths" Condition="$(RuntimeIdentifier.StartsWith('freebsd')) And '$(DesignTimeBuild)' != 'true'">
+		<Error Condition="!Exists('$(LinuxWgpuLibrary)') Or !Exists('$(LinuxGlfwLibrary)')" Text="FreeBSD builds need libwgpu_native.so and libglfw.so.3 in external/LibreWPF/freebsd-x64. Build them with build/Packaging/Linux/build-wgpu-native.sh and build-glfw-native.sh on FreeBSD." />
+		<Error Condition="'$(SulStrapFreeBSDNativeDirectory)' != '' And (!Exists('$(LinuxEditorCompatLibrary)') Or !Exists('$(VoidImageLibrary)') Or !Exists('$(VoidClipLibrary)') Or !Exists('$(VoidRpcLibrary)') Or !Exists('$(VoidLogLibrary)') Or !Exists('$(VoidStateLibrary)'))" Text="The FreeBSD native libraries are missing from $(SulStrapFreeBSDNativeDirectory)" />
+	</Target>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('freebsd'))">
+		<SulStrapFreeBSDPatchProject>$(MSBuildProjectDirectory)/../../build/Packaging/FreeBSD/PlatformPatch/PlatformPatch.csproj</SulStrapFreeBSDPatchProject>
+		<SulStrapFreeBSDPatchCommand>&quot;$(DOTNET_HOST_PATH)&quot; run --project &quot;$(SulStrapFreeBSDPatchProject)&quot; -c Release --</SulStrapFreeBSDPatchCommand>
+		<SulStrapFreeBSDPatchDirectory>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'freebsd-platform', '$(RuntimeIdentifier)'))</SulStrapFreeBSDPatchDirectory>
+	</PropertyGroup>
+
+	<Target Name="PatchFreeBSDBuildOutput" AfterTargets="Build" Condition="$(RuntimeIdentifier.StartsWith('freebsd')) And '$(DesignTimeBuild)' != 'true'">
+		<ItemGroup>
+			<_SulStrapFreeBSDBuildAssembly Include="$(OutDir)*.dll" Exclude="$(OutDir)SulStrap*.dll;$(OutDir)*.resources.dll" />
+		</ItemGroup>
+		<WriteLinesToFile Condition="'@(_SulStrapFreeBSDBuildAssembly)' != ''" File="$(IntermediateOutputPath)freebsd-patch-build.rsp" Lines="@(_SulStrapFreeBSDBuildAssembly->'%(FullPath)')" Overwrite="true" />
+		<Exec Condition="'@(_SulStrapFreeBSDBuildAssembly)' != ''" EnvironmentVariables="SulStrapLinuxPackagingRoot=$(SulStrapLinuxPackagingRoot)" Command="$(SulStrapFreeBSDPatchCommand) &quot;$(OutDir).&quot; &quot;$(IntermediateOutputPath)freebsd-patch-build.rsp&quot;" />
+	</Target>
+
+	<Target Name="PatchFreeBSDBundle" AfterTargets="_ComputeFilesToBundle" DependsOnTargets="ReplaceLinuxProGpuWpfBundle" Condition="$(RuntimeIdentifier.StartsWith('freebsd')) And '$(PublishSingleFile)' == 'true'">
+		<ItemGroup>
+			<_SulStrapFreeBSDBundleAssembly Include="@(_FilesToBundle)" Condition="'%(Extension)' == '.dll' And !$([System.String]::Copy('%(Filename)').StartsWith('SulStrap')) And !$([System.String]::Copy('%(Filename)').EndsWith('.resources'))" />
+		</ItemGroup>
+		<WriteLinesToFile Condition="'@(_SulStrapFreeBSDBundleAssembly)' != ''" File="$(IntermediateOutputPath)freebsd-patch-bundle.rsp" Lines="@(_SulStrapFreeBSDBundleAssembly->'%(FullPath)')" Overwrite="true" />
+		<Exec Condition="'@(_SulStrapFreeBSDBundleAssembly)' != ''" EnvironmentVariables="SulStrapLinuxPackagingRoot=$(SulStrapLinuxPackagingRoot)" Command="$(SulStrapFreeBSDPatchCommand) &quot;$(SulStrapFreeBSDPatchDirectory).&quot; &quot;$(IntermediateOutputPath)freebsd-patch-bundle.rsp&quot;" />
+		<ItemGroup>
+			<_FilesToBundle Remove="@(_SulStrapFreeBSDBundleAssembly)" />
+			<_FilesToBundle Include="@(_SulStrapFreeBSDBundleAssembly->'$(SulStrapFreeBSDPatchDirectory)%(Filename)%(Extension)')" />
+		</ItemGroup>
+	</Target>
+
+	<Import Project="..\SulStrap.App\CompressedStrings.targets" />
+
+	<ItemGroup Condition="'$(RuntimeIdentifier)' == 'linux-x64' Or '$(RuntimeIdentifier)' == ''">
+		<None Include="$(MSBuildProjectDirectory)\..\..\external\VoidRender\prebuilt\linux-x64\libvoidrender.so" Link="libvoidrender.so" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+	<ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64' Or '$(RuntimeIdentifier)' == ''">
+		<None Include="$(MSBuildProjectDirectory)\..\..\external\VoidRender\prebuilt\win-x64\voidrender.dll" Link="voidrender.dll" Visible="false" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+	</ItemGroup>
+</Project>

@@ -1,0 +1,644 @@
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+using System.Windows.Threading;
+using SulStrap.Resources;
+using SulStrap.Utility;
+using Wpf.Ui.Common;
+using Wpf.Ui.Controls;
+
+namespace SulStrap.UI.Elements.Settings.Pages;
+
+public partial class ExtensionPage : UiPage
+{
+    internal static string RequestedExtension { get; set; } = "";
+    private readonly ExtensionViewModel _vm;
+
+    private readonly List<ExtensionEntry> _assets;
+
+    private object? _detailItem;
+
+    private bool _compactDetail;
+    public ExtensionPage()
+    {
+        _vm = new ExtensionViewModel();
+        base.DataContext = _vm;
+        InitializeComponent();
+        _assets = ExtensionCatalog.Build(_vm);
+        AssetList.ItemsSource = _assets;
+        Breadcrumb.SetShowsOrigin(this, true);
+        Loaded += ExtensionPage_Loaded;
+        Unloaded += ExtensionPage_Unloaded;
+        Breadcrumb.AddBackRequestedHandler(this, OnBreadcrumbBack);
+    }
+
+    private void OnBreadcrumbBack(object sender, RoutedEventArgs e)
+    {
+        BackToBrowse_Click(sender, e);
+    }
+
+    private void ExtensionPage_Loaded(object sender, RoutedEventArgs e)
+    {
+        _vm.RefreshSwiftTunnel();
+        _vm.PropertyChanged -= Vm_PropertyChanged;
+        _vm.PropertyChanged += Vm_PropertyChanged;
+        SulStrap.Integrations.RiShade.RiShadePanel.OpenChanged -= RiShadePanel_OpenChanged;
+        SulStrap.Integrations.RiShade.RiShadePanel.OpenChanged += RiShadePanel_OpenChanged;
+        SulStrap.Integrations.RiShade.LinuxReShade.Changed -= OnLinuxReShadeChanged;
+        SulStrap.Integrations.RiShade.LinuxReShade.Changed += OnLinuxReShadeChanged;
+        _vm.RiShadeOpenLabel = SulStrap.Integrations.RiShade.RiShadePanel.IsOpen ? "Close" : "Open";
+        DynamicRenderSystem.Prefetch(_assets.Select(a => a.Icon).Where(i => i.Length > 0), 128);
+        foreach (ExtensionEntry asset in _assets)
+            asset.RefreshEnabled();
+        if (_detailItem is ExtensionEntry current)
+            RefreshDetailButtons(current);
+        ApplyAssetFilter();
+        if (RequestedExtension.Length > 0)
+        {
+            ShowExtension(RequestedExtension);
+            RequestedExtension = "";
+        }
+        _ = PrefetchVersionsAsync();
+    }
+
+    private void ExtensionPage_Unloaded(object sender, RoutedEventArgs e)
+    {
+        _vm.PropertyChanged -= Vm_PropertyChanged;
+        SulStrap.Integrations.RiShade.RiShadePanel.OpenChanged -= RiShadePanel_OpenChanged;
+        SulStrap.Integrations.RiShade.LinuxReShade.Changed -= OnLinuxReShadeChanged;
+        if (_detailItem is ExtensionEntry asset)
+            asset.PropertyChanged -= Asset_PropertyChanged;
+        SulStrap.Integrations.SulStrapPresence.Clear(nameof(ExtensionPage));
+    }
+
+    private void DetailRoot_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool compact = e.NewSize.Width < 840.0;
+        if (compact == _compactDetail)
+            return;
+
+        _compactDetail = compact;
+        DetailSidebarColumn.Width = new GridLength(compact ? 0.0 : 300.0);
+        Grid.SetRow(DetailSidebar, compact ? 1 : 0);
+        Grid.SetColumn(DetailSidebar, compact ? 0 : 1);
+        DetailMain.Margin = compact ? new Thickness(0.0) : new Thickness(0.0, 0.0, 20.0, 0.0);
+        DetailSidebar.Margin = compact ? new Thickness(0.0, 20.0, 0.0, 0.0) : new Thickness(0.0, 38.0, 0.0, 0.0);
+    }
+
+    private void Vm_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(ExtensionViewModel.SearchText) or nameof(ExtensionViewModel.SelectedExtensionType))
+        {
+            ApplyAssetFilter();
+            return;
+        }
+        if (
+            e.PropertyName
+            is "rishadeenabler"
+                or "rojoenabler"
+                or "studiopluginenabler"
+                or nameof(ExtensionViewModel.SwiftTunnelInstalled)
+                or nameof(ExtensionViewModel.SwiftTunnelBusy)
+        )
+        {
+            foreach (ExtensionEntry asset in _assets)
+                asset.RefreshEnabled();
+            if (_detailItem is ExtensionEntry entry)
+                RefreshDetailButtons(entry);
+            return;
+        }
+        if (e.PropertyName == nameof(ExtensionViewModel.RiShadeOpenLabel) && _detailItem is ExtensionEntry { Id: "rishade" } rishade)
+        {
+            RefreshDetailButtons(rishade);
+        }
+    }
+
+    private void RiShadePanel_OpenChanged(bool open)
+    {
+        Dispatcher.BeginInvoke(
+            (Action)
+                delegate
+                {
+                    _vm.RiShadeOpenLabel = open ? "Close" : "Open";
+                }
+        );
+    }
+
+    private void ApplyAssetFilter()
+    {
+        string query = _vm.SearchText.Trim();
+        string type = _vm.SelectedExtensionType;
+        foreach (ExtensionEntry asset in _assets)
+        {
+            bool show =
+                (type == ExtensionViewModel.TypeAll || asset.Type == type)
+                && (
+                    query.Length == 0
+                    || asset.SearchText.Contains(query, StringComparison.OrdinalIgnoreCase)
+                    || asset.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                );
+            asset.Visible = show;
+        }
+    }
+
+    private void ViewAsset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: ExtensionEntry { ComingSoon: false } asset })
+            ShowAssetDetail(asset);
+    }
+
+    private void ToggleAsset_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: ExtensionEntry { ComingSoon: false } asset })
+            asset.IsEnabled = !asset.IsEnabled;
+    }
+
+    private void ShowAssetDetail(ExtensionEntry asset)
+    {
+        if (_detailItem is ExtensionEntry previous)
+            previous.PropertyChanged -= Asset_PropertyChanged;
+        _detailItem = asset;
+        SetDetailImage(DetailIcon, asset.Icon, 192);
+        DetailName.Text = asset.Name;
+        DetailAuthor.Text = asset.Author;
+        DetailCreator.Text = asset.Author;
+        DetailSummary.Text = asset.Summary;
+        DetailSourceButton.Visibility = asset.HasSource ? Visibility.Visible : Visibility.Collapsed;
+        DetailParagraphs.ItemsSource = asset.Description;
+        RojoTools.Visibility = asset.HasTools ? Visibility.Visible : Visibility.Collapsed;
+        RiShadeTools.Visibility = asset.Id == "rishade" ? Visibility.Visible : Visibility.Collapsed;
+        ReShadeLinuxTools.Visibility = asset.Id == "reshade" ? Visibility.Visible : Visibility.Collapsed;
+        if (asset.Id == "reshade")
+            RefreshReShadeLinux();
+        if (asset.Id == "rishade" && SulStrap.Utility.Platform.UsesLinuxHost)
+            RefreshRiShadeControls();
+        _ = LoadReleasesAsync(asset);
+        DetailVersion.Text = asset.Version;
+        asset.PropertyChanged -= Asset_PropertyChanged;
+        asset.PropertyChanged += Asset_PropertyChanged;
+        DetailUpdatedLabel.Visibility = Visibility.Collapsed;
+        DetailUpdated.Visibility = Visibility.Collapsed;
+        FillChips(DetailWorksWith, asset.WorksWith);
+        DetailTags.ItemsSource = asset.Tags;
+        RefreshDetailButtons(asset);
+        DetailTabs.SelectedIndex = 0;
+        OpenDetail();
+        SulStrap.UI.BreadcrumbHeader.Set(this, asset.Name);
+        SulStrap.Integrations.SulStrapPresence.Set(
+            new SulStrap.Integrations.SulStrapPresenceContext(
+                nameof(ExtensionPage),
+                SulStrap.Utility.RpcText.Mark("Viewing") + " " + asset.Name,
+                SulStrap.Integrations.SulStrapPresence.WebIcon(
+                    asset.Icon,
+                    asset.Id == "swifttunnel" ? "https://github.com/Swift-tunnel.png" : SulStrap.Utility.Branding.RpcLogoUrl
+                ),
+                asset.Name
+                    + (string.IsNullOrWhiteSpace(asset.Author) ? "" : " " + SulStrap.Utility.RpcText.Mark("by") + " " + asset.Author),
+                SulStrap.Utility.RpcText.Mark("View extension"),
+                asset.Source
+            )
+        );
+    }
+
+    private void RefreshDetailButtons(object item)
+    {
+        if (item is ExtensionEntry asset)
+        {
+            DetailPrimaryButton.Content = asset.EnableLabel;
+            DetailPrimaryButton.Icon = asset.IsEnabled ? SymbolRegular.Dismiss24 : SymbolRegular.Checkmark24;
+            DetailPrimaryButton.Appearance = asset.IsEnabled ? ControlAppearance.Danger : ControlAppearance.Primary;
+            DetailPrimaryButton.IsEnabled = asset.CanChange;
+            bool hasAction = asset.CanOpen;
+            DetailOpenButton.Visibility = hasAction ? Visibility.Visible : Visibility.Collapsed;
+            DetailOpenButton.IsEnabled = asset.IsEnabled && asset.CanChange;
+            DetailOpenButton.Content = asset.Id switch
+            {
+                "rishade" => _vm.RiShadeOpenLabel,
+                _ => "Open",
+            };
+            DetailStatus.Text = asset.StatusLabel;
+        }
+    }
+
+    private void Asset_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(ExtensionEntry.Version) && ReferenceEquals(sender, _detailItem) && sender is ExtensionEntry asset)
+            DetailVersion.Text = asset.Version;
+    }
+
+    private int _releaseGeneration;
+
+    private async Task PrefetchVersionsAsync()
+    {
+        foreach (ExtensionEntry asset in _assets)
+        {
+            if (asset.GitHubRepo.Length == 0 || asset.VersionResolved)
+                continue;
+            try
+            {
+                List<SulStrap.Models.APIs.GitHub.GithubRelease>? releases = await GitHubCache.GetJsonAsync<
+                    List<SulStrap.Models.APIs.GitHub.GithubRelease>
+                >("https://api.github.com/repos/" + asset.GitHubRepo + "/releases?per_page=10", TimeSpan.FromMinutes(30));
+                asset.ApplyReleases(releases);
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine("ExtensionPage::PrefetchVersions", ex.Message);
+            }
+        }
+    }
+
+    private async Task LoadReleasesAsync(ExtensionEntry asset)
+    {
+        int generation = Interlocked.Increment(ref _releaseGeneration);
+        DetailReleases.ItemsSource = null;
+        if (asset.GitHubRepo.Length == 0)
+        {
+            DetailVersionsNote.Text = asset.Name + " is bundled with SulStrap and updates together with it.";
+            DetailReleases.ItemsSource = new List<ReleaseRow> { new ReleaseRow(asset.Name, "No version for this content", "") };
+            return;
+        }
+        DetailVersionsNote.Text = Strings.Ui_LoadingReleases;
+        List<ReleaseRow> rows = new List<ReleaseRow>();
+        bool loaded = false;
+        try
+        {
+            List<SulStrap.Models.APIs.GitHub.GithubRelease>? releases = await GitHubCache.GetJsonAsync<
+                List<SulStrap.Models.APIs.GitHub.GithubRelease>
+            >("https://api.github.com/repos/" + asset.GitHubRepo + "/releases?per_page=10", TimeSpan.FromMinutes(30));
+            if (releases != null)
+            {
+                loaded = true;
+                asset.ApplyReleases(releases);
+                foreach (SulStrap.Models.APIs.GitHub.GithubRelease release in releases)
+                {
+                    if (release.Draft || string.IsNullOrEmpty(release.TagName))
+                        continue;
+                    string title = string.IsNullOrWhiteSpace(release.Name) ? release.TagName : release.Name;
+                    string when = DateTime.TryParse(
+                        release.CreatedAt,
+                        null,
+                        System.Globalization.DateTimeStyles.AdjustToUniversal,
+                        out DateTime created
+                    )
+                        ? created.ToLocalTime().ToString("d MMMM yyyy")
+                        : "";
+                    string meta =
+                        release.TagName + (when.Length > 0 ? ", published " + when : "") + (release.Prerelease ? ", pre release" : "");
+                    rows.Add(new ReleaseRow(title, meta, "https://github.com/" + asset.GitHubRepo + "/releases/tag/" + release.TagName));
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            App.Logger.WriteLine("ExtensionPage::LoadReleases", ex.Message);
+        }
+        if (generation != Volatile.Read(ref _releaseGeneration) || !ReferenceEquals(_detailItem, asset))
+            return;
+        DetailReleases.ItemsSource = rows;
+        DetailVersionsNote.Text =
+            rows.Count > 0 ? "Releases from " + asset.GitHubRepo + " on GitHub."
+            : loaded ? "No releases have been published on GitHub yet."
+            : "Releases could not be loaded from GitHub right now.";
+    }
+
+    private void OpenRelease_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string url } && url.Length > 0)
+            Utilities.OpenWebLink(url);
+    }
+
+    private void FillChips(WrapPanel panel, IEnumerable<string> values)
+    {
+        panel.Children.Clear();
+        foreach (string value in values)
+        {
+            panel.Children.Add(
+                new Border
+                {
+                    Style = (Style)FindResource("Chip"),
+                    Child = new TextBlock { Style = (Style)FindResource("ChipText"), Text = value },
+                }
+            );
+        }
+    }
+
+    private static void SetDetailImage(Image image, string source, int decodeWidth)
+    {
+        if (string.IsNullOrEmpty(source))
+        {
+            DynamicRenderSystem.SetLazyImageSource(image, null);
+            image.Source = null;
+            return;
+        }
+        DynamicRenderSystem.SetLazyImageSource(image, source);
+    }
+
+    private void OpenDetail()
+    {
+        BrowseRoot.Visibility = Visibility.Collapsed;
+        DetailRoot.Visibility = Visibility.Visible;
+    }
+
+    private void BackToBrowse_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detailItem is ExtensionEntry leaving)
+            leaving.PropertyChanged -= Asset_PropertyChanged;
+        _detailItem = null;
+        DetailRoot.Visibility = Visibility.Collapsed;
+        BrowseRoot.Visibility = Visibility.Visible;
+        SulStrap.UI.BreadcrumbHeader.Clear(this);
+        SulStrap.Integrations.SulStrapPresence.Clear(nameof(ExtensionPage));
+    }
+
+    private void DetailPrimary_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detailItem is ExtensionEntry asset)
+        {
+            asset.IsEnabled = !asset.IsEnabled;
+            RefreshDetailButtons(asset);
+        }
+    }
+
+    private void DetailOpen_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detailItem is not ExtensionEntry asset)
+            return;
+        switch (asset.Id)
+        {
+            case "swifttunnel":
+                SwiftTunnel.Open();
+                break;
+            case "rishade":
+                OpenRiShade();
+                break;
+        }
+    }
+
+    private void OpenSource_Click(object sender, RoutedEventArgs e)
+    {
+        if (_detailItem is ExtensionEntry { HasSource: true } asset)
+            Utilities.OpenWebLink(asset.Source);
+    }
+
+    private void ShowExtension(string id)
+    {
+        ExtensionEntry? asset = _assets.Find(entry => entry.Id == id && !entry.ComingSoon);
+        if (asset != null)
+            ShowAssetDetail(asset);
+    }
+
+    private bool _refreshingRiShadeControls;
+
+    private sealed class RiShadeShaderItem : INotifyPropertyChanged
+    {
+        private readonly Func<int> _getter;
+        private readonly Action<int> _setter;
+
+        public static RiShadeShaderItem ForSetting(string label, string settingName)
+        {
+            System.Reflection.PropertyInfo property = typeof(SulStrap.Models.Persistable.AppSettings).GetProperty(settingName)
+                ?? throw new ArgumentException("Unknown RiShade setting " + settingName, nameof(settingName));
+            return new RiShadeShaderItem(
+                label,
+                () => (int)(property.GetValue(App.Settings.Prop) ?? 0),
+                value => property.SetValue(App.Settings.Prop, value));
+        }
+
+        public RiShadeShaderItem(string label, Func<int> getter, Action<int> setter)
+        {
+            Label = label;
+            _getter = getter;
+            _setter = setter;
+        }
+
+        public string Label { get; }
+
+        public int Value
+        {
+            get => _getter();
+            set
+            {
+                int clamped = Math.Clamp(value, 0, 100);
+                if (_getter() == clamped)
+                    return;
+                _setter(clamped);
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Value)));
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(DisplayValue)));
+            }
+        }
+
+        public string DisplayValue => Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+    }
+
+    private sealed record RiShadeSkyOption(string Key, string Label);
+
+    private void RefreshReShadeLinux()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(RefreshReShadeLinux));
+            return;
+        }
+        string? notice = !SulStrap.Integrations.RiShade.LinuxReShade.RuntimeSupported
+            ? SulStrap.Resources.Strings.Ui_ReShade_Linux_Unsupported
+            : SulStrap.Integrations.RiShade.LinuxReShade.BlockedByRiShade
+                ? SulStrap.Resources.Strings.Ui_ReShade_Linux_RiShadeConflict
+                : null;
+        ReShadeLinuxNotice.Message = notice ?? string.Empty;
+        ReShadeLinuxNotice.IsOpen = notice != null;
+        ReShadeLinuxNotice.Visibility = notice != null ? Visibility.Visible : Visibility.Collapsed;
+        ReShadeLinuxDepthToggle.IsChecked = App.Settings.Prop.LinuxReShadeDepth;
+
+        string? status = SulStrap.Integrations.RiShade.LinuxReShade.IsDownloading
+            ? SulStrap.Resources.Strings.Ui_ReShade_Linux_Downloading
+                + (SulStrap.Integrations.RiShade.LinuxReShade.PackagesTotal > 0
+                    ? " (" + SulStrap.Integrations.RiShade.LinuxReShade.PackagesDone + "/" + SulStrap.Integrations.RiShade.LinuxReShade.PackagesTotal + ")"
+                    : "")
+            : SulStrap.Integrations.RiShade.LinuxReShade.LastError is string error
+                ? string.Format(SulStrap.Resources.Strings.Ui_ReShade_Linux_DownloadFailed, error)
+                : !SulStrap.Integrations.RiShade.LinuxReShade.ShadersInstalled
+                    ? SulStrap.Resources.Strings.Ui_ReShade_Linux_NotDownloaded
+                    : null;
+        ReShadeLinuxStatus.Text = status ?? string.Empty;
+        ReShadeLinuxStatus.Visibility = status != null ? Visibility.Visible : Visibility.Collapsed;
+
+        if (SulStrap.Integrations.RiShade.LinuxReShade.ShadersInstalled
+            && !SulStrap.Integrations.RiShade.LinuxReShade.IsChecking
+            && !SulStrap.Integrations.RiShade.LinuxReShade.CheckFailed
+            && !SulStrap.Integrations.RiShade.LinuxReShade.CompatibilityChecked)
+            _ = SulStrap.Integrations.RiShade.LinuxReShade.EnsureCheckedAsync();
+
+        // Hundreds of effects, so the list is virtualized and only rebuilt
+        // when the installed effects change, not on every progress update.
+        IReadOnlyList<string> available = SulStrap.Integrations.RiShade.LinuxReShade.AvailableEffects();
+        string signature = available.Count + "|" + string.Join("|", available.Take(3)) + "|" + available.LastOrDefault();
+        if (signature != _reShadeEffectsSignature)
+        {
+            _reShadeEffectsSignature = signature;
+            HashSet<string> enabled = new(App.Settings.Prop.LinuxReShadeEffects, StringComparer.OrdinalIgnoreCase);
+            _reShadeEffectItems = available
+                .Select(effect => new ReShadeEffectItem(effect, System.IO.Path.ChangeExtension(effect, null).Replace('\\', '/'), enabled.Contains(effect)))
+                .ToList();
+            ApplyReShadeEffectFilter();
+        }
+    }
+
+    private sealed class ReShadeEffectItem(string path, string label, bool isChecked)
+    {
+        public string Path { get; } = path;
+        public string Label { get; } = label;
+        public bool IsChecked { get; set; } = isChecked;
+    }
+
+    private List<ReShadeEffectItem> _reShadeEffectItems = [];
+    private string? _reShadeEffectsSignature;
+
+    private void ApplyReShadeEffectFilter()
+    {
+        string query = ReShadeLinuxSearch.Text?.Trim() ?? string.Empty;
+        ReShadeLinuxEffects.ItemsSource = query.Length == 0
+            ? _reShadeEffectItems
+            : _reShadeEffectItems.Where(item => item.Label.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    private void ReShadeLinuxSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyReShadeEffectFilter();
+
+    private void ReShadeLinuxEffect_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is CheckBox { DataContext: ReShadeEffectItem item } box)
+            SulStrap.Integrations.RiShade.LinuxReShade.SetEffect(item.Path, box.IsChecked == true);
+    }
+
+    private void OnLinuxReShadeChanged(object? sender, EventArgs e) => RefreshReShadeLinux();
+
+    private void ReShadeLinuxDepth_Click(object sender, RoutedEventArgs e) =>
+        SulStrap.Integrations.RiShade.LinuxReShade.SetDepth(ReShadeLinuxDepthToggle.IsChecked == true);
+
+    private void ReShadeLinuxOpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        System.IO.Directory.CreateDirectory(SulStrap.Integrations.RiShade.LinuxReShade.ShaderDirectory);
+        SulStrap.Utility.PlatformShell.TryOpenFolder(SulStrap.Integrations.RiShade.LinuxReShade.ShaderDirectory);
+    }
+
+    private void ReShadeLinuxRedownload_Click(object sender, RoutedEventArgs e) =>
+        _ = SulStrap.Integrations.RiShade.LinuxReShade.EnsureShadersAsync(force: true);
+
+    private void RefreshRiShadeControls()
+    {
+        _refreshingRiShadeControls = true;
+        try
+        {
+            var s = App.Settings.Prop;
+            bool onSober = SulStrap.Utility.LinuxRuntimeChoice.PlayerRuntime == SulStrap.Utility.LinuxRuntimeChoice.Sober;
+            RiShadeSoberUnsupported.IsOpen = onSober;
+            RiShadeSoberUnsupported.Visibility = onSober ? Visibility.Visible : Visibility.Collapsed;
+            List<RiShadeSkyOption> skies = SulStrap.Integrations.RiShade.LinuxRiShadeShaders.SkyOptions
+                .Select(pair => new RiShadeSkyOption(pair.Key, pair.Label))
+                .ToList();
+            RiShadeSkyPicker.ItemsSource = skies;
+            RiShadeSkyPicker.SelectedItem = skies.FirstOrDefault(item =>
+                string.Equals(item.Key, s.RiShadeSky ?? string.Empty, StringComparison.OrdinalIgnoreCase)
+            ) ?? skies[0];
+            RiShadeReflectEverythingToggle.IsChecked = s.RiShadeReflectEverything;
+            RiShadeShaderSliders.ItemsSource = SulStrap.Integrations.RiShade.LinuxRiShadeShaders.ShaderSliders
+                .Select(slider => RiShadeShaderItem.ForSetting(slider.Label, slider.Setting))
+                .ToList();
+        }
+        finally
+        {
+            _refreshingRiShadeControls = false;
+        }
+    }
+
+    private void RiShadeSkyPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || _refreshingRiShadeControls || RiShadeSkyPicker.SelectedItem is not RiShadeSkyOption sky)
+            return;
+        App.Settings.Prop.RiShadeSky = sky.Key;
+        App.Settings.SaveDeferred();
+    }
+
+    private void RiShadeReflectEverything_Click(object sender, RoutedEventArgs e)
+    {
+        if (_refreshingRiShadeControls)
+            return;
+        bool enabled = RiShadeReflectEverythingToggle.IsChecked == true;
+        App.Settings.Prop.RiShadeReflectEverything = enabled;
+        if (enabled && App.Settings.Prop.RiShadeReflections <= 0)
+        {
+            App.Settings.Prop.RiShadeReflections = 50;
+            RefreshRiShadeControls();
+        }
+        App.Settings.SaveDeferred();
+    }
+
+    private void RiShadeSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (!IsLoaded || _refreshingRiShadeControls)
+            return;
+        App.Settings.SaveDeferred();
+    }
+
+    private void RiShadeResetAll_Click(object sender, RoutedEventArgs e)
+    {
+        var s = App.Settings.Prop;
+        s.RiShadeSky = string.Empty;
+        s.RiShadeReflectEverything = false;
+        s.RiShadeSharpen = 0;
+        s.RiShadeVibrance = 0;
+        s.RiShadeContrast = 0;
+        s.RiShadeWarmth = 0;
+        s.RiShadeVignette = 0;
+        s.RiShadeBloom = 0;
+        s.RiShadeMotionBlur = 0;
+        s.RiShadeAmbientOcclusion = 0;
+        s.RiShadeReflections = 0;
+        s.RiShadeGlobalIllumination = 0;
+        s.RiShadeTonemapping = 0;
+        s.RiShadeGodrays = 0;
+        s.RiShadeContactShadows = 0;
+        s.RiShadeDepthOfField = 0;
+        s.RiShadeLensFlare = 0;
+        s.RiShadeFog = 0;
+        App.Settings.SaveDeferred();
+        RefreshRiShadeControls();
+    }
+
+    private static void OpenRiShade()
+    {
+        try
+        {
+            if (SulStrap.Utility.Platform.UsesLinuxHost)
+                return;
+            SulStrap.Integrations.RiShade.RiShadePanel.Toggle(fromUi: true);
+        }
+        catch (Exception ex)
+        {
+            Frontend.ShowMessageBox("Failed to open the RiShade panel: " + ex.Message);
+        }
+    }
+
+    private void BrowseRojoFolder_Click(object sender, RoutedEventArgs e) => _vm.PickRojoFolder();
+
+    private async void RojoInit_Click(object sender, RoutedEventArgs e) => await _vm.RojoInitAsync();
+
+    private void RojoServe_Click(object sender, RoutedEventArgs e) => _vm.RojoToggleServe();
+
+    private async void RojoBuild_Click(object sender, RoutedEventArgs e) => await _vm.RojoBuildAsync();
+
+    private async void RojoInstallPlugin_Click(object sender, RoutedEventArgs e) => await _vm.RojoInstallPluginAsync();
+
+    private void OpenRojo_Click(object sender, RoutedEventArgs e) => _vm.OpenRojoFolder();
+}

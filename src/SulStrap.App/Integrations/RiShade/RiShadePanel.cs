@@ -1,0 +1,117 @@
+using System;
+using System.Windows;
+
+namespace SulStrap.Integrations.RiShade
+{
+    public static class RiShadePanel
+    {
+        private static bool _isOpen;
+        private static long _lastToggleTick;
+        private static Window? _linuxPanel;
+        private static IDisposable? _linuxTrackerLease;
+        private static bool _returnFocusOnClose;
+
+        public static IntPtr CurrentHwnd => IntPtr.Zero;
+
+        public static bool IsOpen => _linuxPanel?.IsVisible == true;
+
+        public static event Action<bool>? OpenChanged;
+
+        public static void Toggle(bool fromUi = false)
+        {
+            long now = Environment.TickCount64;
+            if (!fromUi && now - _lastToggleTick < 250)
+                return;
+            _lastToggleTick = now;
+
+            if (!App.Settings.Prop.RiShadeEnabled)
+            {
+                App.Logger.WriteLine("RiShadePanel", "Overlay toggle ignored because RiShade is turned off");
+                return;
+            }
+
+            if (!LinuxRiShadeShaders.RuntimeSupported)
+            {
+                App.Logger.WriteLine("RiShadePanel", LinuxRiShadeShaders.SoberUnsupportedMessage);
+                return;
+            }
+            ToggleLinuxPanel();
+        }
+
+        private static void ToggleLinuxPanel()
+        {
+            Application? app = Application.Current;
+            if (app == null || app.Dispatcher.HasShutdownStarted)
+                return;
+            if (!app.Dispatcher.CheckAccess())
+            {
+                app.Dispatcher.BeginInvoke(new Action(ToggleLinuxPanel));
+                return;
+            }
+            if (_linuxPanel != null)
+            {
+                _linuxPanel.Close();
+                return;
+            }
+            RiShadeQuickPanel panel = new();
+            _linuxPanel = panel;
+            _returnFocusOnClose = true;
+            _linuxTrackerLease = SulStrap.Integrations.Overlays.RobloxWindowTracker.Acquire();
+            panel.Closed += (_, _) =>
+            {
+                SulStrap.Integrations.Overlays.RobloxWindowTracker.Changed -= OnLinuxGameWindowChanged;
+                _linuxTrackerLease?.Dispose();
+                _linuxTrackerLease = null;
+                bool returnFocus = _returnFocusOnClose;
+                _returnFocusOnClose = false;
+                _linuxPanel = null;
+                if (returnFocus)
+                    SulStrap.UI.PortableOverlay.ReturnFocus();
+                NotifyOpenChanged(false);
+            };
+            SulStrap.UI.PortableOverlay.Prepare(panel, compositeIntoGame: true);
+            SulStrap.Integrations.Overlays.RobloxWindowRect game = SulStrap.Integrations.Overlays.RobloxWindowTracker.Current;
+            if (game.Valid)
+            {
+                panel.Left = game.Left + 24;
+                panel.Top = game.Top + Math.Max(0, (game.Height - panel.Height) / 2);
+            }
+            panel.Show();
+            SulStrap.UI.PortableOverlay.Handle(panel);
+            SulStrap.UI.PortableOverlay.Focus(panel);
+            SulStrap.Integrations.Overlays.RobloxWindowTracker.Changed += OnLinuxGameWindowChanged;
+            NotifyOpenChanged(true);
+        }
+
+        private static void OnLinuxGameWindowChanged(object? sender, SulStrap.Integrations.Overlays.RobloxWindowRect rect)
+        {
+            if (rect.Valid && rect.Foreground)
+                return;
+            Application? app = Application.Current;
+            if (app == null || app.Dispatcher.HasShutdownStarted)
+                return;
+            app.Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_linuxPanel == null)
+                    return;
+                _returnFocusOnClose = false;
+                _linuxPanel.Close();
+            }));
+        }
+
+        internal static void Close()
+        {
+            _linuxPanel?.Close();
+            _linuxPanel = null;
+            NotifyOpenChanged(false);
+        }
+
+        internal static void NotifyOpenChanged(bool open)
+        {
+            if (_isOpen == open)
+                return;
+            _isOpen = open;
+            OpenChanged?.Invoke(open);
+        }
+    }
+}

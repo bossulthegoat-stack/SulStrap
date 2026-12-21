@@ -1,0 +1,561 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace SulStrap.Integrations.RiShade
+{
+    // ReShade for Sober and Mocktail. Effects run through SulStrap's ReShade
+    // Vulkan layer (native/reshade_overlay), which hooks Roblox's render passes,
+    // captures the depth buffer next to the swapchain images and draws the
+    // in-game ReShade menu, so depth aware effects work without changing any
+    // Roblox shader. Builds without the layer fall back to vkBasalt.
+    internal static class LinuxReShade
+    {
+        private const string LogIdent = "LinuxReShade";
+        // The same list ReShade's own installer offers: every effect package.
+        private const string PackageListUrl = "https://raw.githubusercontent.com/crosire/reshade-shaders/list/EffectPackages.ini";
+        private const string PackMarkerName = ".sulstrap-pack";
+        private const string PackVersion = "all-packages-1";
+        private const string OverlayResource = "SulStrap.Resources.Linux.libsulstrap_reshade.so";
+        private const string CheckerResource = "SulStrap.Resources.Linux.voidstrap-fxcheck";
+        // Written by voidstrap-fxcheck: effects the layer cannot run. The layer
+        // reads the same file to hide them from its in-game menu.
+        private const string UnsupportedFileName = ".voidstrap-unsupported";
+        private const string CheckerHeader = "# voidstrap-fxcheck 1";
+        private static readonly SemaphoreSlim CheckGate = new(1, 1);
+        private static HashSet<string>? _unsupported;
+        private static DateTime _unsupportedStamp;
+        private static readonly SemaphoreSlim DownloadGate = new(1, 1);
+        private static readonly object OverlayGate = new();
+        private static string? _overlayDirectory;
+        private static bool _overlayChecked;
+
+        private const string OverlayManifest = """
+            {
+              "file_format_version": "1.0.0",
+              "layer": {
+                "name": "VK_LAYER_VOIDSTRAP_reshade",
+                "type": "GLOBAL",
+                "library_path": "./libsulstrap_reshade.so",
+                "api_version": "1.3.223",
+                "implementation_version": "1",
+                "description": "SulStrap ReShade layer with the in-game menu",
+                "functions": {
+                  "vkGetInstanceProcAddr": "vkBasalt_GetInstanceProcAddr",
+                  "vkGetDeviceProcAddr": "vkBasalt_GetDeviceProcAddr"
+                },
+                "enable_environment": { "ENABLE_VOIDSTRAP_RESHADE": "1" },
+                "disable_environment": { "DISABLE_VOIDSTRAP_RESHADE": "1" }
+              }
+            }
+            """;
+
+        private const string OverlaySoberWrapper = """
+            #!/bin/sh
+            target=/usr/lib/extensions/vulkan/SulStrapReShade
+            if ! { mkdir -p "$target" && cp -f "$VOIDSTRAP_RESHADE_LAYER_SOURCE/libsulstrap_reshade.so" "$VOIDSTRAP_RESHADE_LAYER_SOURCE/sulstrap_reshade.json" "$target/"; }; then
+                echo "SulStrap: ReShade could not be copied to $target, starting Sober without it" >&2
+                unset VK_LOADER_LAYERS_ENABLE
+            fi
+            if [ "${SULSTRAP_MANGOHUD:-0}" = "1" ] && [ -x /usr/lib/extensions/vulkan/MangoHud/bin/mangohud ]; then
+                exec /usr/lib/extensions/vulkan/MangoHud/bin/mangohud /app/bin/sober "$@"
+            fi
+            exec /app/bin/sober "$@"
+
+            """;
+
+        public static event EventHandler? Changed;
+
+        public static string Root => Path.Combine(SulStrap.Platform.Linux.LinuxEffectLayers.ConfigDirectory, "reshade");
+
+        public static string ShaderDirectory => Path.Combine(Root, "Shaders");
+
+        public static string TextureDirectory => Path.Combine(Root, "Textures");
+
+        public static bool ShadersInstalled =>
+            File.Exists(Path.Combine(ShaderDirectory, "ReShade.fxh"))
+            && File.Exists(Path.Combine(Root, PackMarkerName))
+            && File.ReadAllText(Path.Combine(Root, PackMarkerName)).Trim() == PackVersion;
+
+        private static int _packagesDone;
+
+        public static int PackagesDone => Volatile.Read(ref _packagesDone);
+
+        public static int PackagesTotal { get; private set; }
+
+        public static bool IsDownloading { get; private set; }
+
+        public static string? LastError { get; private set; }
+
+        public static bool RuntimeSupported =>
+            SulStrap.Utility.Platform.UsesLinuxHost
+            && SulStrap.Utility.LinuxRuntimeChoice.PlayerRuntime is SulStrap.Utility.LinuxRuntimeChoice.Sober or SulStrap.Utility.LinuxRuntimeChoice.Mocktail;
+
+        public static bool BlockedByRiShade =>
+            App.Settings.Prop.RiShadeEnabled
+            && SulStrap.Utility.LinuxRuntimeChoice.PlayerRuntime == SulStrap.Utility.LinuxRuntimeChoice.Mocktail;
+
+        public static bool IsChecking { get; private set; }
+
+        // Set when a check fails, so the settings page does not keep retrying it
+        public static bool CheckFailed { get; private set; }
+
+        private static string UnsupportedFile => Path.Combine(Root, UnsupportedFileName);
+
+        // True once the installed pack was checked by this version of the checker.
+        public static bool CompatibilityChecked
+        {
+            get
+            {
+                try
+                {
+                    return File.Exists(UnsupportedFile)
+                        && File.ReadLines(UnsupportedFile).FirstOrDefault() == CheckerHeader
+                        && File.GetLastWriteTimeUtc(UnsupportedFile) >= File.GetLastWriteTimeUtc(Path.Combine(Root, PackMarkerName));
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    return false;
+                }
+            }
+        }
+
+        private static HashSet<string> Unsupported()
+        {
+            try
+            {
+                if (!File.Exists(UnsupportedFile))
+                    return new HashSet<string>(StringComparer.Ordinal);
+                DateTime stamp = File.GetLastWriteTimeUtc(UnsupportedFile);
+                if (_unsupported is null || stamp != _unsupportedStamp)
+                {
+                    _unsupported = File.ReadLines(UnsupportedFile)
+                        .Where(line => line.Length > 0 && line[0] != '#')
+                        .Select(line => line.Trim())
+                        .ToHashSet(StringComparer.Ordinal);
+                    _unsupportedStamp = stamp;
+                }
+                return _unsupported;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return new HashSet<string>(StringComparer.Ordinal);
+            }
+        }
+
+        private static bool IsSupported(string relativePath, HashSet<string> unsupported) =>
+            !unsupported.Contains(relativePath.Replace(Path.DirectorySeparatorChar, '/'));
+
+        // Effects the layer can run. Ones that fail to compile or need compute
+        // shaders are left out once the pack has been checked.
+        public static IReadOnlyList<string> AvailableEffects()
+        {
+            try
+            {
+                if (!Directory.Exists(ShaderDirectory))
+                    return Array.Empty<string>();
+                HashSet<string> unsupported = Unsupported();
+                return Directory
+                    .EnumerateFiles(ShaderDirectory, "*.fx", SearchOption.AllDirectories)
+                    .Select(path => Path.GetRelativePath(ShaderDirectory, path))
+                    .Where(name => IsSupported(name, unsupported))
+                    .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return Array.Empty<string>();
+            }
+        }
+
+        public static IReadOnlyList<string> EnabledEffectPaths()
+        {
+            if (!ShadersInstalled)
+                return Array.Empty<string>();
+            HashSet<string> unsupported = Unsupported();
+            return App.Settings.Prop.LinuxReShadeEffects
+                .Where(name => IsSupported(name, unsupported))
+                .Select(name => Path.GetFullPath(Path.Combine(ShaderDirectory, name)))
+                .Where(path => path.StartsWith(ShaderDirectory + Path.DirectorySeparatorChar, StringComparison.Ordinal) && File.Exists(path))
+                .Distinct(StringComparer.Ordinal)
+                .ToList();
+        }
+
+        // Compiles every installed effect with the layer's compiler (in a
+        // separate process, one child per effect) and records which cannot run.
+        public static async Task<bool> EnsureCheckedAsync(CancellationToken cancellationToken = default)
+        {
+            if (!ShadersInstalled || CompatibilityChecked)
+                return true;
+            await CheckGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                if (CompatibilityChecked)
+                    return true;
+                using Stream? checker = typeof(LinuxReShade).Assembly.GetManifestResourceStream(CheckerResource);
+                if (checker == null)
+                {
+                    App.Logger.WriteLine(LogIdent, "This build has no effect checker, every effect is listed");
+                    CheckFailed = true;
+                    return false;
+                }
+                IsChecking = true;
+                Changed?.Invoke(null, EventArgs.Empty);
+                Directory.CreateDirectory(OverlayDirectory);
+                string checkerPath = Path.Combine(OverlayDirectory, "voidstrap-fxcheck");
+                string temporary = checkerPath + ".tmp";
+                using (FileStream output = File.Create(temporary))
+                    await checker.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
+                if (!OperatingSystem.IsWindows())
+                    File.SetUnixFileMode(temporary, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+                File.Move(temporary, checkerPath, true);
+
+                System.Diagnostics.ProcessStartInfo info = new(checkerPath)
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                };
+                info.ArgumentList.Add(Root);
+                info.ArgumentList.Add(UnsupportedFile);
+                using System.Diagnostics.Process process = System.Diagnostics.Process.Start(info)
+                    ?? throw new IOException("The effect checker did not start");
+                Task<string> stdout = process.StandardOutput.ReadToEndAsync(cancellationToken);
+                Task<string> stderr = process.StandardError.ReadToEndAsync(cancellationToken);
+                using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                timeout.CancelAfter(TimeSpan.FromMinutes(10));
+                try
+                {
+                    await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                    try { process.Kill(true); } catch (InvalidOperationException) { }
+                    throw;
+                }
+                string result = (await stdout.ConfigureAwait(false)).Trim();
+                if (process.ExitCode != 0)
+                    throw new IOException("The effect checker failed: " + (await stderr.ConfigureAwait(false)).Trim());
+                App.Logger.WriteLine(LogIdent, "Checked the ReShade effects: " + result);
+                CheckFailed = false;
+                SulStrap.Utility.LinuxEffectMapper.RefreshConfiguration();
+                return true;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+            {
+                App.Logger.WriteLine(LogIdent, "The ReShade effects could not be checked: " + ex.Message);
+                CheckFailed = true;
+                return false;
+            }
+            finally
+            {
+                IsChecking = false;
+                CheckGate.Release();
+                Changed?.Invoke(null, EventArgs.Empty);
+            }
+        }
+
+        public static bool ShouldApply => App.Settings.Prop.LinuxReShadeEnabled && RuntimeSupported && !BlockedByRiShade;
+
+        public static void SetEnabled(bool enabled)
+        {
+            App.Settings.Prop.LinuxReShadeEnabled = enabled;
+            App.Settings.Save();
+            if (enabled && !ShadersInstalled)
+                _ = EnsureShadersAsync();
+            SulStrap.Utility.LinuxEffectMapper.RefreshConfiguration();
+            Changed?.Invoke(null, EventArgs.Empty);
+        }
+
+        public static void SetEffect(string name, bool enabled)
+        {
+            List<string> effects = App.Settings.Prop.LinuxReShadeEffects;
+            effects.RemoveAll(existing => string.Equals(existing, name, StringComparison.OrdinalIgnoreCase));
+            if (enabled)
+                effects.Add(name);
+            App.Settings.SaveDeferred();
+            SulStrap.Utility.LinuxEffectMapper.RefreshConfiguration();
+        }
+
+        public static void SetDepth(bool enabled)
+        {
+            App.Settings.Prop.LinuxReShadeDepth = enabled;
+            App.Settings.SaveDeferred();
+            SulStrap.Utility.LinuxEffectMapper.RefreshConfiguration();
+        }
+
+        public static string OverlayDirectory => Path.Combine(SulStrap.Platform.Linux.LinuxEffectLayers.ConfigDirectory, "overlay");
+
+        // Extracts the ReShade layer, its manifest and Sober's launch script.
+        // Returns null when this build has no layer, so vkBasalt is used instead.
+        public static string? InstallOverlay()
+        {
+            lock (OverlayGate)
+            {
+                if (_overlayChecked)
+                    return _overlayDirectory;
+                _overlayChecked = true;
+                try
+                {
+                    using Stream? library = typeof(LinuxReShade).Assembly.GetManifestResourceStream(OverlayResource);
+                    if (library == null)
+                    {
+                        App.Logger.WriteLine(LogIdent, "This build has no ReShade layer, using vkBasalt without the in-game menu");
+                        return null;
+                    }
+                    using MemoryStream buffer = new();
+                    library.CopyTo(buffer);
+                    byte[] bytes = buffer.ToArray();
+                    string directory = OverlayDirectory;
+                    Directory.CreateDirectory(directory);
+                    string libraryPath = Path.Combine(directory, SulStrap.Platform.Linux.LinuxEffectLayers.OverlayLibraryName);
+                    if (!File.Exists(libraryPath) || !SHA256.HashData(File.ReadAllBytes(libraryPath)).AsSpan().SequenceEqual(SHA256.HashData(bytes)))
+                    {
+                        string temporary = libraryPath + ".tmp";
+                        File.WriteAllBytes(temporary, bytes);
+                        File.Move(temporary, libraryPath, true);
+                    }
+                    WriteIfChanged(Path.Combine(directory, SulStrap.Platform.Linux.LinuxEffectLayers.OverlayManifestName), OverlayManifest);
+                    string wrapper = Path.Combine(directory, SulStrap.Platform.Linux.LinuxEffectLayers.OverlaySoberWrapperName);
+                    WriteIfChanged(wrapper, OverlaySoberWrapper);
+                    if (!OperatingSystem.IsWindows())
+                        File.SetUnixFileMode(wrapper, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute | UnixFileMode.GroupRead | UnixFileMode.GroupExecute | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+                    _overlayDirectory = directory;
+                    return directory;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    App.Logger.WriteLine(LogIdent, "The ReShade layer could not be extracted: " + ex.Message);
+                    _overlayChecked = false;
+                    return null;
+                }
+            }
+        }
+
+        private static void WriteIfChanged(string path, string text)
+        {
+            if (!File.Exists(path) || File.ReadAllText(path) != text)
+                File.WriteAllText(path, text, new UTF8Encoding(false));
+        }
+
+        public static async Task<bool> EnsureShadersAsync(bool force = false, CancellationToken cancellationToken = default)
+        {
+            if (ShadersInstalled && !force)
+            {
+                // A failed check only means every effect stays listed
+                await EnsureCheckedAsync(cancellationToken).ConfigureAwait(false);
+                return true;
+            }
+            bool installed = await DownloadShadersAsync(force, cancellationToken).ConfigureAwait(false);
+            if (installed)
+                await EnsureCheckedAsync(cancellationToken).ConfigureAwait(false);
+            return installed;
+        }
+
+        private static async Task<bool> DownloadShadersAsync(bool force, CancellationToken cancellationToken)
+        {
+            await DownloadGate.WaitAsync(cancellationToken).ConfigureAwait(false);
+            string staging = Root + ".download";
+            string archives = Root + ".archives";
+            try
+            {
+                if (ShadersInstalled && !force)
+                    return true;
+                IsDownloading = true;
+                LastError = null;
+                Volatile.Write(ref _packagesDone, 0);
+                PackagesTotal = 0;
+                Changed?.Invoke(null, EventArgs.Empty);
+                foreach (string directory in new[] { staging, archives })
+                {
+                    if (Directory.Exists(directory))
+                        Directory.Delete(directory, true);
+                    Directory.CreateDirectory(directory);
+                }
+                Directory.CreateDirectory(Path.Combine(staging, "Shaders"));
+                Directory.CreateDirectory(Path.Combine(staging, "Textures"));
+
+                using HttpClient http = new() { Timeout = TimeSpan.FromMinutes(10) };
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("SulStrap");
+                List<EffectPackage> packages = ParsePackageList(await http.GetStringAsync(PackageListUrl, cancellationToken).ConfigureAwait(false));
+                if (packages.Count == 0)
+                    throw new InvalidDataException("ReShade's effect package list is empty");
+                PackagesTotal = packages.Count;
+                Changed?.Invoke(null, EventArgs.Empty);
+
+                // Download every package in parallel, then install them in reverse
+                // list order so the standard effects (and their ReShade.fxh) win
+                // when two packages ship the same file, like ReShade's installer.
+                string?[] downloaded = new string?[packages.Count];
+                using SemaphoreSlim parallel = new(4, 4);
+                await Task.WhenAll(packages.Select(async (package, index) =>
+                {
+                    await parallel.WaitAsync(cancellationToken).ConfigureAwait(false);
+                    try
+                    {
+                        string file = Path.Combine(archives, index.ToString(System.Globalization.CultureInfo.InvariantCulture) + ".zip");
+                        using (Stream download = await http.GetStreamAsync(package.DownloadUrl, cancellationToken).ConfigureAwait(false))
+                        using (FileStream output = File.Create(file))
+                            await download.CopyToAsync(output, cancellationToken).ConfigureAwait(false);
+                        downloaded[index] = file;
+                    }
+                    catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+                    {
+                        App.Logger.WriteLine(LogIdent, "Skipped the ReShade package " + package.Name + ": " + ex.Message);
+                    }
+                    finally
+                    {
+                        parallel.Release();
+                        Interlocked.Increment(ref _packagesDone);
+                        Changed?.Invoke(null, EventArgs.Empty);
+                    }
+                })).ConfigureAwait(false);
+
+                int installed = 0;
+                for (int index = packages.Count - 1; index >= 0; index--)
+                {
+                    if (downloaded[index] is not string file)
+                        continue;
+                    try
+                    {
+                        using ZipArchive archive = ZipFile.OpenRead(file);
+                        ExtractPackage(archive, packages[index], staging);
+                        installed++;
+                    }
+                    catch (Exception ex) when (ex is InvalidDataException or IOException or UnauthorizedAccessException)
+                    {
+                        App.Logger.WriteLine(LogIdent, "Could not install the ReShade package " + packages[index].Name + ": " + ex.Message);
+                    }
+                }
+                if (!File.Exists(Path.Combine(staging, "Shaders", "ReShade.fxh")))
+                    throw new InvalidDataException("The standard ReShade effects could not be downloaded");
+                File.WriteAllText(Path.Combine(staging, PackMarkerName), PackVersion);
+                if (Directory.Exists(Root))
+                    Directory.Delete(Root, true);
+                Directory.Move(staging, Root);
+                App.Logger.WriteLine(LogIdent, "Installed " + installed + " of " + packages.Count + " ReShade packages, " + AvailableEffects().Count + " effects, to " + Root);
+                SulStrap.Utility.LinuxEffectMapper.RefreshConfiguration();
+                return true;
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                LastError = ex.Message;
+                App.Logger.WriteLine(LogIdent, "The ReShade shaders could not be downloaded: " + ex.Message);
+                return false;
+            }
+            finally
+            {
+                foreach (string directory in new[] { staging, archives })
+                {
+                    try
+                    {
+                        if (Directory.Exists(directory))
+                            Directory.Delete(directory, true);
+                    }
+                    catch (IOException) { }
+                    catch (UnauthorizedAccessException) { }
+                }
+                IsDownloading = false;
+                DownloadGate.Release();
+                Changed?.Invoke(null, EventArgs.Empty);
+            }
+        }
+
+        private sealed record EffectPackage(string Name, string DownloadUrl, string InstallPath, string TextureInstallPath, HashSet<string> DeniedEffects);
+
+        private static List<EffectPackage> ParsePackageList(string text)
+        {
+            List<EffectPackage> packages = [];
+            Dictionary<string, string>? section = null;
+            void Flush()
+            {
+                if (section is null || !section.TryGetValue("DownloadUrl", out string? url) || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) || uri.Scheme != Uri.UriSchemeHttps)
+                    return;
+                packages.Add(new EffectPackage(
+                    section.GetValueOrDefault("PackageName") ?? url,
+                    url,
+                    RelativeInstallPath(section.GetValueOrDefault("InstallPath"), "Shaders"),
+                    RelativeInstallPath(section.GetValueOrDefault("TextureInstallPath"), "Textures"),
+                    new HashSet<string>((section.GetValueOrDefault("DenyEffectFiles") ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.OrdinalIgnoreCase)));
+            }
+            foreach (string raw in text.Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.StartsWith('[') && line.EndsWith(']'))
+                {
+                    Flush();
+                    section = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    continue;
+                }
+                int equals = line.IndexOf('=');
+                if (section is not null && equals > 0)
+                    section[line[..equals].Trim()] = line[(equals + 1)..].Trim();
+            }
+            Flush();
+            return packages;
+        }
+
+        // ".\reshade-shaders\Shaders\OtisFX" becomes "Shaders/OtisFX".
+        private static string RelativeInstallPath(string? installPath, string fallback)
+        {
+            string[] parts = (installPath ?? "").Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            int start = Array.FindIndex(parts, part => part.Equals("Shaders", StringComparison.OrdinalIgnoreCase) || part.Equals("Textures", StringComparison.OrdinalIgnoreCase));
+            if (start < 0 || parts.Skip(start).Any(part => part is "." or ".."))
+                return fallback;
+            return string.Join('/', parts.Skip(start));
+        }
+
+        private static readonly string[] TextureExtensions = [".png", ".jpg", ".jpeg", ".dds", ".bmp", ".tga"];
+
+        private static void ExtractPackage(ZipArchive archive, EffectPackage package, string staging)
+        {
+            List<(ZipArchiveEntry Entry, string[] Parts)> files = archive.Entries
+                .Where(entry => !entry.FullName.EndsWith('/'))
+                .Select(entry => (entry, entry.FullName.Replace('\\', '/').Split('/', StringSplitOptions.RemoveEmptyEntries)))
+                .ToList();
+            bool hasShaderFolder = files.Any(file => Array.FindIndex(file.Parts, IsShaders) is int i && i >= 0 && i < file.Parts.Length - 1);
+            bool hasTextureFolder = files.Any(file => Array.FindIndex(file.Parts, IsTextures) is int i && i >= 0 && i < file.Parts.Length - 1);
+            // Packages without a Shaders folder keep their effects next to the
+            // shallowest folder that holds an .fx file.
+            int effectDepth = files.Where(file => IsEffectSource(file.Parts[^1])).Select(file => file.Parts.Length - 1).DefaultIfEmpty(-1).Min();
+            foreach ((ZipArchiveEntry entry, string[] parts) in files)
+            {
+                string name = parts[^1];
+                string? relative = null;
+                int shaders = Array.FindIndex(parts, IsShaders);
+                int textures = Array.FindIndex(parts, IsTextures);
+                if (hasShaderFolder && shaders >= 0 && shaders < parts.Length - 1)
+                    relative = package.InstallPath + "/" + string.Join('/', parts.Skip(shaders + 1));
+                else if (hasTextureFolder && textures >= 0 && textures < parts.Length - 1)
+                    relative = package.TextureInstallPath + "/" + string.Join('/', parts.Skip(textures + 1));
+                else if (!hasShaderFolder && IsEffectSource(name) && effectDepth >= 0 && parts.Length - 1 >= effectDepth)
+                    relative = package.InstallPath + "/" + string.Join('/', parts.Skip(effectDepth));
+                else if (!hasTextureFolder && TextureExtensions.Contains(Path.GetExtension(name).ToLowerInvariant()))
+                    relative = package.TextureInstallPath + "/" + name;
+                if (relative is null)
+                    continue;
+                if (name.EndsWith(".fx", StringComparison.OrdinalIgnoreCase) && package.DeniedEffects.Contains(name))
+                    continue;
+                string target = Path.GetFullPath(Path.Combine(staging, relative));
+                if (!target.StartsWith(staging + Path.DirectorySeparatorChar, StringComparison.Ordinal))
+                    continue;
+                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                entry.ExtractToFile(target, true);
+            }
+        }
+
+        private static bool IsShaders(string part) => part.Equals("Shaders", StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsTextures(string part) => part.Equals("Textures", StringComparison.OrdinalIgnoreCase);
+
+        private static bool IsEffectSource(string name) =>
+            name.EndsWith(".fx", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".fxh", StringComparison.OrdinalIgnoreCase);
+    }
+}

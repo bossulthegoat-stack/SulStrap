@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+		<SupportedOSPlatformVersion>10.0.14393.0</SupportedOSPlatformVersion>
+		<OutputType>WinExe</OutputType>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>latest</LangVersion>
+		<RootNamespace>SulStrap.Desktop.Windows</RootNamespace>
+		<AssemblyName>SulStrap.Desktop.Windows</AssemblyName>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\SulStrap.Desktop\SulStrap.Desktop.csproj" />
+		<ProjectReference Include="..\SulStrap.Platform.Windows\SulStrap.Platform.Windows.csproj" />
+	</ItemGroup>
+</Project>

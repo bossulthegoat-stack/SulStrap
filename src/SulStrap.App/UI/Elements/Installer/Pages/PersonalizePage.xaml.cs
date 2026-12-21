@@ -1,0 +1,42 @@
+using System.Windows;
+using SulStrap.UI.ViewModels.Installer;
+using Wpf.Ui.Controls;
+using AppearanceViewModel = SulStrap.UI.ViewModels.Settings.AppearanceViewModel;
+
+namespace SulStrap.UI.Elements.Installer.Pages;
+
+public partial class PersonalizePage : UiPage
+{
+    private readonly AppearanceViewModel _appearanceViewModel = new AppearanceViewModel();
+
+    private readonly ModsViewModel _modsViewModel = new ModsViewModel();
+
+    public PersonalizePage()
+    {
+        DataContext = null;
+        InitializeComponent();
+        ThemePanel.DataContext = _appearanceViewModel;
+        ModsPanel.DataContext = _modsViewModel;
+    }
+
+    private void OnPageLoaded(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is MainWindow mainWindow && mainWindow.IsCurrentPage(this))
+        {
+            mainWindow.SetNextButtonText(Strings.Common_Navigation_Next);
+            mainWindow.NextPageCallback = NextPageCallback;
+        }
+    }
+
+    private void OnPageUnloaded(object sender, RoutedEventArgs e)
+    {
+        _modsViewModel.Apply();
+    }
+
+    private bool NextPageCallback()
+    {
+        _modsViewModel.Apply();
+        App.Settings.SaveDeferred();
+        return true;
+    }
+}

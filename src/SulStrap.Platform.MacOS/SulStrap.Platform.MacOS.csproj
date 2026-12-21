@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<LangVersion>latest</LangVersion>
+		<RootNamespace>SulStrap.Platform.MacOS</RootNamespace>
+		<AssemblyName>SulStrap.Platform.MacOS</AssemblyName>
+	</PropertyGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\SulStrap.Core\SulStrap.Core.csproj" />
+		<ProjectReference Include="..\SulStrap.Platform.Abstractions\SulStrap.Platform.Abstractions.csproj" />
+	</ItemGroup>
+</Project>

@@ -1,0 +1,17 @@
+<ui:UiPage x:Class="SulStrap.UI.Elements.Installer.Pages.CompletionPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:resources="clr-namespace:SulStrap.Resources" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" Title="{resources:Loc Installer_Done_Title}" Scrollable="True">
+  <StackPanel Margin="0,0,0,16">
+    <TextBlock FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{resources:Loc Installer_Done_Text}" TextWrapping="Wrap" />
+    <ui:CardAction Margin="0,20,0,0" Icon="Settings24" Command="{Binding LaunchSettingsCommand, Mode=OneTime}">
+      <StackPanel>
+        <TextBlock FontSize="14" FontWeight="SemiBold" Text="{resources:Loc Installer_Completion_Settings_Title}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{resources:Loc Installer_Completion_Settings_Description}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ui:CardAction>
+    <ui:CardAction Margin="0,4,0,0" Icon="Games24" Command="{Binding LaunchRobloxCommand, Mode=OneTime}">
+      <StackPanel>
+        <TextBlock FontSize="14" FontWeight="SemiBold" Text="{resources:Loc Installer_Completion_Launch_Title}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Margin="0,2,0,0" FontSize="12" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{resources:Loc Installer_Completion_Launch_Description}" TextWrapping="Wrap" />
+      </StackPanel>
+    </ui:CardAction>
+  </StackPanel>
+</ui:UiPage>

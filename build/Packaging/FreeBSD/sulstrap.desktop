@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Name=SulStrap
+GenericName=Roblox Bootstrapper
+Comment=Customize and launch Roblox through Rosemary on FreeBSD
+Exec=SulStrap %u
+TryExec=SulStrap
+Icon=io.github.KloBraticc.SulStrap
+Terminal=false
+Categories=Game;
+Keywords=roblox;sulstrap;bootstrapper;rosemary;freebsd;
+StartupNotify=true
+StartupWMClass=SulStrap
+X-GNOME-WMClass=SulStrap
+MimeType=x-scheme-handler/roblox;x-scheme-handler/roblox-player;x-scheme-handler/roblox-studio;x-scheme-handler/roblox-studio-auth;x-scheme-handler/sulstrap;
+Actions=LaunchRoblox;LaunchRobloxStudio;Settings;
+
+[Desktop Action LaunchRoblox]
+Name=Launch Roblox
+Exec=SulStrap -player
+
+[Desktop Action LaunchRobloxStudio]
+Name=Launch Roblox Studio
+Exec=SulStrap -studio
+
+[Desktop Action Settings]
+Name=SulStrap Settings
+Exec=SulStrap -settings

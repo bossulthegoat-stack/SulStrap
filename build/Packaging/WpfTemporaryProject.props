@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup Condition="'$(SulStrapLinuxPackagingRoot)' != '' And $(MSBuildProjectName.EndsWith('_wpftmp'))">
+    <SulStrapParentProject>$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectName)', '_[^_]+_wpftmp$', ''))</SulStrapParentProject>
+    <BaseOutputPath>$(SulStrapLinuxPackagingRoot)bin/$(SulStrapParentProject)/</BaseOutputPath>
+    <BaseIntermediateOutputPath>$(SulStrapLinuxPackagingRoot)obj/$(SulStrapParentProject)/</BaseIntermediateOutputPath>
+    <MSBuildProjectExtensionsPath>$(BaseIntermediateOutputPath)</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+</Project>

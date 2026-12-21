@@ -1,0 +1,11 @@
+<Window x:Class="SulStrap.UI.Elements.Overlay.SessionKeybindingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:SulStrap.UI.Elements.Controls"
+        xmlns:resources="clr-namespace:SulStrap.Resources"
+        Title="{resources:Loc Ui_Keybindings_Title}" Width="640" Height="620" MinWidth="480" MinHeight="420"
+        WindowStyle="None" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True"
+        WindowStartupLocation="Manual">
+  <controls:KeybindingsEditor x:Name="Editor" Margin="18,14,18,18" />
+</Window>

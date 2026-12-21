@@ -1,0 +1,305 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace SulStrap.Integrations.RiShade
+{
+    internal static class LinuxRiShadeShaders
+    {
+        public const string LayerName = "VK_LAYER_SULSTRAP_rishade";
+        private const string LayerLibraryResource = "SulStrap.Resources.Linux.libsulstrap_rishade.so";
+        private const string LayerLibraryName = "libsulstrap_rishade.so";
+        private const string LayerManifestName = "VkLayer_SULSTRAP_rishade.json";
+        public const string SoberUnsupportedMessage = "Sober is not supported by the RiShade extension. Switch the player runtime to Mocktail to use RiShade shaders.";
+
+        private const string LayerManifest = """
+            {
+                "file_format_version": "1.1.2",
+                "layer": {
+                    "name": "VK_LAYER_SULSTRAP_rishade",
+                    "type": "GLOBAL",
+                    "library_path": "./libsulstrap_rishade.so",
+                    "api_version": "1.4.0",
+                    "implementation_version": "1",
+                    "description": "SulStrap RiShade Vulkan shader and sky layer",
+                    "functions": {
+                        "vkNegotiateLoaderLayerInterfaceVersion": "sulstrap_rishade_NegotiateLoaderLayerInterfaceVersion",
+                        "vkGetInstanceProcAddr": "sulstrap_rishade_GetInstanceProcAddr",
+                        "vkGetDeviceProcAddr": "sulstrap_rishade_GetDeviceProcAddr"
+                    }
+                }
+            }
+
+            """;
+
+        public static (string Key, string Label)[] SkyOptions =>
+        [
+            ("", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Off),
+            ("clear", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Clear),
+            ("clouds", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Clouds),
+            ("sunset", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Sunset),
+            ("dusk", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Dusk),
+            ("rain", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Rain),
+            ("storm", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Storm),
+            ("snow", SulStrap.Resources.Strings.Ui_Appearance_Snow),
+            ("aurora", SulStrap.Resources.Strings.Ui_RiShade_Linux_Sky_Aurora),
+        ];
+
+        public static (string Label, string Setting)[] ShaderSliders =>
+        [
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_Sharpen, nameof(Models.Persistable.AppSettings.RiShadeSharpen)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_Vibrance, nameof(Models.Persistable.AppSettings.RiShadeVibrance)),
+            (SulStrap.Resources.Strings.Ui_Mods_Contrast, nameof(Models.Persistable.AppSettings.RiShadeContrast)),
+            (SulStrap.Resources.Strings.Ui_Mods_Warmth, nameof(Models.Persistable.AppSettings.RiShadeWarmth)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_Vignette, nameof(Models.Persistable.AppSettings.RiShadeVignette)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_Bloom, nameof(Models.Persistable.AppSettings.RiShadeBloom)),
+            (SulStrap.Resources.Strings.Ui_Mods_MotionBlur, nameof(Models.Persistable.AppSettings.RiShadeMotionBlur)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_AmbientOcclusion, nameof(Models.Persistable.AppSettings.RiShadeAmbientOcclusion)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_Reflections, nameof(Models.Persistable.AppSettings.RiShadeReflections)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_GlobalIllumination, nameof(Models.Persistable.AppSettings.RiShadeGlobalIllumination)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_ToneMapping, nameof(Models.Persistable.AppSettings.RiShadeTonemapping)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_GodRays, nameof(Models.Persistable.AppSettings.RiShadeGodrays)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_ContactShadows, nameof(Models.Persistable.AppSettings.RiShadeContactShadows)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_DepthOfField, nameof(Models.Persistable.AppSettings.RiShadeDepthOfField)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_LensFlare, nameof(Models.Persistable.AppSettings.RiShadeLensFlare)),
+            (SulStrap.Resources.Strings.Ui_RiShade_Linux_Shader_Fog, nameof(Models.Persistable.AppSettings.RiShadeFog)),
+        ];
+
+        public static string LiveConfigPath => Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "sulstrap", "runtime", "rishade-live.ini");
+
+        public static void WriteLiveSettings()
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(LiveConfigPath)!);
+                Models.Persistable.AppSettings s = App.Settings.Prop;
+                string content = string.Join("\n", new[]
+                {
+                    $"sky={s.RiShadeSky ?? string.Empty}",
+                    $"sharpen={s.RiShadeSharpen}", $"vibrance={s.RiShadeVibrance}", $"contrast={s.RiShadeContrast}",
+                    $"warmth={s.RiShadeWarmth}", $"vignette={s.RiShadeVignette}", $"bloom={s.RiShadeBloom}",
+                    $"motionblur={s.RiShadeMotionBlur}", $"ambientocclusion={s.RiShadeAmbientOcclusion}",
+                    $"reflections={s.RiShadeReflections}", $"globalillumination={s.RiShadeGlobalIllumination}",
+                    $"tonemapping={s.RiShadeTonemapping}", $"godrays={s.RiShadeGodrays}",
+                    $"contactshadows={s.RiShadeContactShadows}", $"depthoffield={s.RiShadeDepthOfField}",
+                    $"lensflare={s.RiShadeLensFlare}", $"fog={s.RiShadeFog}",
+                }) + "\n";
+                string temp = LiveConfigPath + ".tmp";
+                File.WriteAllText(temp, content);
+                File.Move(temp, LiveConfigPath, true);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                App.Logger.WriteLine("LinuxRiShadeShaders", "Could not write live RiShade settings: " + ex.Message);
+            }
+        }
+
+        public static string BuildShaderSpec()
+        {
+            var s = App.Settings.Prop;
+            (string Key, int Value)[] entries =
+            [
+                ("sharpen", s.RiShadeSharpen),
+                ("vibrance", s.RiShadeVibrance),
+                ("contrast", s.RiShadeContrast),
+                ("warmth", s.RiShadeWarmth),
+                ("vignette", s.RiShadeVignette),
+                ("bloom", s.RiShadeBloom),
+                ("motionblur", s.RiShadeMotionBlur),
+                ("ambientocclusion", s.RiShadeAmbientOcclusion),
+                ("reflections", s.RiShadeReflections),
+                ("globalillumination", s.RiShadeGlobalIllumination),
+                ("tonemapping", s.RiShadeTonemapping),
+                ("godrays", s.RiShadeGodrays),
+                ("contactshadows", s.RiShadeContactShadows),
+                ("depthoffield", s.RiShadeDepthOfField),
+                ("lensflare", s.RiShadeLensFlare),
+                ("fog", s.RiShadeFog),
+            ];
+
+            List<string> parts = [];
+            foreach ((string key, int rawValue) in entries)
+            {
+                int value = Math.Clamp(rawValue, 0, 100);
+                if (value > 0)
+                    parts.Add(key + "=" + value.ToString(CultureInfo.InvariantCulture));
+            }
+            return string.Join(",", parts);
+        }
+
+        // RiShade on Linux only runs inside Mocktail. On Sober (or any other
+        // runtime) nothing from RiShade is loaded, so it cannot crash Roblox.
+        public static bool RuntimeSupported =>
+            SulStrap.Utility.LinuxRuntimeChoice.PlayerRuntime == SulStrap.Utility.LinuxRuntimeChoice.Mocktail;
+
+        public static bool HasAnyActiveEffect()
+        {
+            return SulStrap.Utility.Platform.UsesLinuxHost && App.Settings.Prop.RiShadeEnabled;
+        }
+
+        public static Dictionary<string, string>? BuildEnvironment(bool forMocktail, bool flatpak = true)
+        {
+            if (!HasAnyActiveEffect())
+                return null;
+
+            if (!forMocktail)
+            {
+                // RiShade's Vulkan layer is not supported inside Sober. Sober's
+                // engine only accepts layers from its own sandbox paths, so the
+                // extension is limited to Mocktail.
+                App.Logger.WriteLine("LinuxRiShadeShaders", SoberUnsupportedMessage);
+                return null;
+            }
+
+            WriteLiveSettings();
+
+            string? layerDir = InstallLayer();
+            if (string.IsNullOrWhiteSpace(layerDir))
+                return null;
+
+            Dictionary<string, string> env = new(StringComparer.Ordinal)
+            {
+                ["VK_LOADER_LAYERS_DISABLE"] = AddVulkanLayerDisableFilter(
+                    Environment.GetEnvironmentVariable("VK_LOADER_LAYERS_DISABLE"),
+                    "VK_LAYER_VKBASALT_post_processing"
+                ),
+                ["ENABLE_VKBASALT"] = "0",
+                ["DISABLE_VKBASALT"] = "1",
+                ["SULSTRAP_RISHADE_LIVE_CONFIG"] = LiveConfigPath,
+                ["VK_ADD_LAYER_PATH"] = layerDir,
+                ["VK_INSTANCE_LAYERS"] = LayerName,
+            };
+            if (string.Equals(Environment.GetEnvironmentVariable("SULSTRAP_RISHADE_TRACE"), "1", StringComparison.Ordinal))
+            {
+                env["SULSTRAP_RISHADE_TRACE"] = "1";
+                env["SULSTRAP_RISHADE_TRACE_FILE"] = Path.Combine(Path.GetDirectoryName(LiveConfigPath)!, "rishade-trace.log");
+            }
+
+            string spec = BuildShaderSpec();
+            if (!string.IsNullOrWhiteSpace(spec))
+                env["SULSTRAP_RISHADE_SHADERS"] = spec;
+
+            string sky = (App.Settings.Prop.RiShadeSky ?? string.Empty).Trim().ToLowerInvariant();
+            if (!string.IsNullOrWhiteSpace(sky))
+                env["SULSTRAP_RISHADE_SKY"] = sky;
+
+            if (App.Settings.Prop.RiShadeReflectEverything)
+                env["SULSTRAP_RISHADE_REFLECT_EVERYTHING"] = "1";
+
+            string? shaderPack = FindShaderPack(flatpak);
+            if (!string.IsNullOrWhiteSpace(shaderPack))
+                env["SULSTRAP_RISHADE_SHADER_PACK"] = shaderPack;
+
+            return env;
+        }
+
+        private static string AddVulkanLayerDisableFilter(string? filters, string layer)
+        {
+            if (string.IsNullOrWhiteSpace(filters))
+                return layer;
+            string[] entries = filters.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            if (entries.Contains(layer, StringComparer.Ordinal))
+                return filters;
+            return filters + "," + layer;
+        }
+
+        public static IReadOnlyList<string> BuildFlatpakArguments(IReadOnlyDictionary<string, string> env)
+        {
+            List<string> args = [];
+            HashSet<string> filesystems = new(StringComparer.Ordinal);
+
+            void AddFilesystem(string? path, string mode)
+            {
+                if (string.IsNullOrWhiteSpace(path))
+                    return;
+                string arg = "--filesystem=" + path + ":" + mode;
+                if (filesystems.Add(arg))
+                    args.Add(arg);
+            }
+
+            if (env.TryGetValue("SULSTRAP_RISHADE_LIVE_CONFIG", out string? liveConfig) && !string.IsNullOrWhiteSpace(liveConfig))
+                AddFilesystem(Path.GetDirectoryName(liveConfig), "create");
+            if (env.TryGetValue("SULSTRAP_RISHADE_TRACE_FILE", out string? traceFile) && !string.IsNullOrWhiteSpace(traceFile))
+                AddFilesystem(Path.GetDirectoryName(traceFile), "create");
+            if (env.TryGetValue("VK_ADD_LAYER_PATH", out string? layerDir) && !string.IsNullOrWhiteSpace(layerDir))
+                AddFilesystem(layerDir, "ro");
+            if (env.TryGetValue("SULSTRAP_RISHADE_SHADER_PACK", out string? pack) && !string.IsNullOrWhiteSpace(pack))
+            {
+                foreach (string onePack in pack.Split(':', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    AddFilesystem(Path.GetDirectoryName(onePack), "ro");
+                }
+            }
+            foreach (KeyValuePair<string, string> pair in env)
+                args.Add("--env=" + pair.Key + "=" + pair.Value);
+            return args;
+        }
+
+        private static string? FindShaderPack(bool flatpak)
+        {
+            // Use the pack from the payload Mocktail is running (current.json),
+            // in the Flatpak or native data folder, instead of every pack left
+            // behind by older Roblox versions.
+            try
+            {
+                foreach (bool useFlatpak in new[] { flatpak, !flatpak })
+                {
+                    string? assets = SulStrap.Platform.Linux.LinuxMocktailRuntimeProvider.ResolveActivePayloadAssetsDirectory(useFlatpak);
+                    if (string.IsNullOrWhiteSpace(assets))
+                        continue;
+                    string pack = Path.Combine(assets, "shaders", "shaders_vulkan_mobile.pack");
+                    if (File.Exists(pack))
+                        return pack;
+                }
+                App.Logger.WriteLine("LinuxRiShadeShaders", "Mocktail's Vulkan shader pack was not found, RiShade cannot tell Roblox's shaders apart");
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                App.Logger.WriteLine("LinuxRiShadeShaders", "Could not find Mocktail's Vulkan shader pack: " + ex.Message);
+            }
+            return null;
+        }
+
+        private static string? InstallLayer()
+        {
+            try
+            {
+                using Stream? library = typeof(LinuxRiShadeShaders).Assembly.GetManifestResourceStream(LayerLibraryResource);
+                if (library == null)
+                {
+                    App.Logger.WriteLine("LinuxRiShadeShaders", "This build has no RiShade Vulkan layer");
+                    return null;
+                }
+                using MemoryStream buffer = new();
+                library.CopyTo(buffer);
+                byte[] bytes = buffer.ToArray();
+                string stamp = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()[..16];
+                string dir = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "sulstrap",
+                    "elixir",
+                    "layer",
+                    stamp
+                );
+                Directory.CreateDirectory(dir);
+                string libPath = Path.Combine(dir, LayerLibraryName);
+                if (!File.Exists(libPath) || new FileInfo(libPath).Length != bytes.Length)
+                    File.WriteAllBytes(libPath, bytes);
+                string manifestPath = Path.Combine(dir, LayerManifestName);
+                if (!File.Exists(manifestPath) || File.ReadAllText(manifestPath) != LayerManifest)
+                    File.WriteAllText(manifestPath, LayerManifest, new UTF8Encoding(false));
+                return dir;
+            }
+            catch (Exception ex)
+            {
+                App.Logger.WriteLine("LinuxRiShadeShaders", "Failed to extract RiShade Vulkan layer: " + ex.Message);
+                return null;
+            }
+        }
+    }
+}

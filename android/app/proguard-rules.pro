@@ -1,0 +1,6 @@
+-dontobfuscate
+-keep class com.sulstrap.android.HelperServer { public static void main(java.lang.String[]); }
+-keep class com.sulstrap.android.ShizukuStarter { public <init>(); }
+-keep class com.sulstrap.android.Http { static java.lang.Object[] request(java.lang.String, java.lang.String, java.lang.String[], byte[], int, int, boolean); static java.lang.String html(java.lang.String, boolean); }
+-keep interface com.sulstrap.android.Helper$LineSink { void line(java.lang.String); }
+-keepclassmembers class * implements com.sulstrap.android.Helper$LineSink { void line(java.lang.String); }

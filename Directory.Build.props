@@ -1,0 +1,41 @@
+﻿<Project>
+
+	<PropertyGroup>
+		<SulStrapVersion>2.0.0.0</SulStrapVersion>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(MSBuildProjectName.EndsWith('_wpftmp'))">
+		<ProduceOnlyReferenceAssembly>true</ProduceOnlyReferenceAssembly>
+		<DebugType>none</DebugType>
+		<DebugSymbols>false</DebugSymbols>
+		<GenerateDocumentationFile>false</GenerateDocumentationFile>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(SulStrapLinuxPackagingRoot)' != ''">
+		<BaseOutputPath>$(SulStrapLinuxPackagingRoot)bin/$(MSBuildProjectName)/</BaseOutputPath>
+		<BaseIntermediateOutputPath>$(SulStrapLinuxPackagingRoot)obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+		<DefaultItemExcludes>$(DefaultItemExcludes);bin/**;bin-*/**;bin-cross/**;obj/**;obj-*/**</DefaultItemExcludes>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(SulStrapLinuxPackagingRoot)' != '' And $(MSBuildProjectName.StartsWith('SulStrap.Cross'))">
+		<BaseOutputPath>$(SulStrapLinuxPackagingRoot)bin/SulStrap.Cross/</BaseOutputPath>
+		<BaseIntermediateOutputPath>$(SulStrapLinuxPackagingRoot)obj/SulStrap.Cross/</BaseIntermediateOutputPath>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('freebsd')) And !$([MSBuild]::IsOSPlatform('FreeBSD'))">
+		<SulStrapFreeBSDNativeDirectory Condition="'$(SulStrapFreeBSDNativeDirectory)' == ''">$(MSBuildThisFileDirectory)external/LibreWPF/freebsd-x64/</SulStrapFreeBSDNativeDirectory>
+		<SulStrapFreeBSDNativeDirectory>$([MSBuild]::EnsureTrailingSlash('$(SulStrapFreeBSDNativeDirectory)'))</SulStrapFreeBSDNativeDirectory>
+	</PropertyGroup>
+
+	<PropertyGroup>
+		<Version Condition="'$(Version)' == ''">$(SulStrapVersion)</Version>
+		<FileVersion>$(Version)</FileVersion>
+		<AssemblyVersion>$(Version)</AssemblyVersion>
+		<InformationalVersion>$(Version)</InformationalVersion>
+	</PropertyGroup>
+
+</Project>
