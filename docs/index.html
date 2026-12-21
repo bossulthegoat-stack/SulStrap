@@ -82,6 +82,13 @@
   .steps{margin:26px 0 0;padding:0;list-style:none;display:grid;gap:10px}
   .steps li{display:flex;gap:12px;align-items:flex-start;color:#c7cbd4;font-size:15px}
   .steps .n{flex:none;width:24px;height:24px;border-radius:50%;background:rgba(233,185,73,.12);border:1px solid rgba(233,185,73,.35);color:var(--gold2);font-size:12.5px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+  .shots{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin:22px 0 4px}
+  @media(max-width:1000px){.shots{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.shots{grid-template-columns:repeat(2,1fr)}}
+  .shots figure{margin:0}
+  .shots img{width:100%;display:block;border-radius:18px;border:1px solid var(--line);box-shadow:0 16px 36px rgba(0,0,0,.45);transition:transform .15s,border-color .15s}
+  .shots a:hover img{transform:translateY(-2px);border-color:rgba(233,185,73,.45)}
+  .shots figcaption{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
 
   pre{background:#0a0c12;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:auto;font-size:13.5px;line-height:1.6;color:#d7dae2;font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
   footer{border-top:1px solid var(--line);padding:34px 0 44px;color:var(--muted);font-size:13.5px}
@@ -212,6 +219,16 @@
           <p>Unsigned IPA for iOS 16+ (sign with Sideloadly, AltStore/SideStore or TrollStore). FastFlag Studio, game library, quick launch, news, mod catalogs and themes.</p>
           <a class="btn ghost" style="margin-top:16px" href="https://github.com/bossulthegoat-stack/SulStrap/releases/latest/download/SulStrap-iOS-2.0.0-unsigned.ipa">Download IPA</a>
         </div>
+      </div>
+      <h3 style="margin:36px 0 4px;font-size:22px">How it looks</h3>
+      <p class="sub" style="margin-bottom:0">Real screenshots from the app on an iPhone 16 Pro simulator (iOS 18.5). Home, Library and FastFlags show demo data so the screens are populated.</p>
+      <div class="shots">
+        <figure><a href="assets/screenshots/02-home.jpg" target="_blank" rel="noopener"><img src="assets/screenshots/02-home.jpg" alt="SulStrap for iOS Home screen" loading="lazy"></a><figcaption>Home</figcaption></figure>
+        <figure><a href="assets/screenshots/03-library.jpg" target="_blank" rel="noopener"><img src="assets/screenshots/03-library.jpg" alt="SulStrap for iOS Library screen" loading="lazy"></a><figcaption>Library</figcaption></figure>
+        <figure><a href="assets/screenshots/04-fastflags.jpg" target="_blank" rel="noopener"><img src="assets/screenshots/04-fastflags.jpg" alt="SulStrap for iOS FastFlags screen" loading="lazy"></a><figcaption>FastFlags</figcaption></figure>
+        <figure><a href="assets/screenshots/05-mods.jpg" target="_blank" rel="noopener"><img src="assets/screenshots/05-mods.jpg" alt="SulStrap for iOS Mods screen" loading="lazy"></a><figcaption>Mods</figcaption></figure>
+        <figure><a href="assets/screenshots/06-more.jpg" target="_blank" rel="noopener"><img src="assets/screenshots/06-more.jpg" alt="SulStrap for iOS More and themes screen" loading="lazy"></a><figcaption>More &amp; themes</figcaption></figure>
+        <figure><a href="assets/screenshots/01-onboarding.jpg" target="_blank" rel="noopener"><img src="assets/screenshots/01-onboarding.jpg" alt="SulStrap for iOS onboarding screen" loading="lazy"></a><figcaption>Onboarding</figcaption></figure>
       </div>
       <div class="warn">
         <b>iPhone heads-up:</b> Apple's sandbox stops apps from changing Roblox's files, so SulStrap for iOS cannot inject FastFlags or install mods. Build a profile in FastFlag Studio, export <code>ClientAppSettings.json</code> and import it in SulStrap on Windows or Android to apply it. Free Apple IDs need the app re-signed every 7 days.

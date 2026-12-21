@@ -44,6 +44,10 @@ The IPA is unsigned. Pick one of these:
 
 These tools are not made by SulStrap; use them at your own risk and only install builds from the official GitHub releases.
 
+## Screenshots
+
+Real screenshots from an iPhone 16 Pro simulator (iOS 18.5) are on the [website](https://bossulthegoat-stack.github.io/SulStrap/#mobile) under "How it looks". They are captured in CI by [`.github/workflows/ios-screenshots.yml`](../.github/workflows/ios-screenshots.yml), which boots a simulator, launches each tab via the `SULSTRAP_SCREEN` / `SULSTRAP_DEMO` launch environment variables (no effect on normal launches) and uploads the PNGs as an artifact.
+
 ## Project layout
 
 ```

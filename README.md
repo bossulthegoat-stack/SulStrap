@@ -64,7 +64,8 @@ Android 7.0+ (minSdk 24), supported ABIs: arm64-v8a, armeabi-v7a and x86_64.
 > Apple's sandbox does not let apps inject FastFlags into Roblox or install mods. SulStrap for iOS is a **companion**:
 > **FastFlag Studio** (presets, profiles, editor, JSON import/export to use with SulStrap on PC/Android), game library
 > with quick launch, SulStrap news, mod catalogs, themes and official links. Free Apple IDs need the app re-signed
-> every 7 days. See [`ios/README.md`](ios/README.md) for install steps and source builds.
+> every 7 days. See [`ios/README.md`](ios/README.md) for install steps and source builds. Real screenshots of
+> every screen are on the [website](https://bossulthegoat-stack.github.io/SulStrap/#mobile).
 
 ## Features
 
