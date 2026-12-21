@@ -1,0 +1,118 @@
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to upload the unsigned IPA to (empty = build artifacts only)"
+        required: false
+        default: "v2.0.0"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: Build SulStrap for iOS (unsigned)
+    runs-on: macos-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show the Xcode version
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Read the SulStrap iOS version
+        shell: bash
+        run: |
+          version="$(sed -n 's/^[[:space:]]*MARKETING_VERSION:[[:space:]]*//p' ios/project.yml | head -n 1 | tr -d '"'"'"' ')"
+          test -n "$version"
+          echo "IOS_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build the device app (unsigned)
+        working-directory: ios
+        shell: bash
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/ios-device.log"
+          if ! xcodebuild -project SulStrap.xcodeproj -scheme SulStrap -configuration Release \
+              -sdk iphoneos -derivedDataPath "$RUNNER_TEMP/dd-device" \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+              build > "$log" 2>&1; then
+            echo "===== iOS device build failed ====="
+            grep -n -E "error:|fatal error|BUILD FAILED|The following build commands failed" "$log" | head -n 80 || true
+            echo "----- tail of the log -----"
+            tail -n 60 "$log" || true
+            exit 1
+          fi
+          grep -E "warning:|error:|BUILD SUCCEEDED" "$log" | tail -n 30 || true
+          app="$RUNNER_TEMP/dd-device/Build/Products/Release-iphoneos/SulStrap.app"
+          test -d "$app"
+          test -f "$app/SulStrap"
+          test -f "$app/AppIcon60x60@2x.png" || ls "$app" | head -n 40
+          echo "Device app built: $app"
+
+      - name: Build the simulator app
+        working-directory: ios
+        shell: bash
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/ios-sim.log"
+          if ! xcodebuild -project SulStrap.xcodeproj -scheme SulStrap -configuration Release \
+              -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath "$RUNNER_TEMP/dd-sim" CODE_SIGNING_ALLOWED=NO \
+              build > "$log" 2>&1; then
+            echo "===== iOS simulator build failed ====="
+            grep -n -E "error:|fatal error|BUILD FAILED" "$log" | head -n 80 || true
+            tail -n 60 "$log" || true
+            exit 1
+          fi
+          grep -E "BUILD SUCCEEDED" "$log" | tail -n 3 || true
+          app="$RUNNER_TEMP/dd-sim/Build/Products/Release-iphonesimulator/SulStrap.app"
+          test -d "$app"
+          mkdir -p "$RUNNER_TEMP/ios-release"
+          (cd "$(dirname "$app")" && zip -qry "$RUNNER_TEMP/ios-release/SulStrap-iOS-$IOS_VERSION-simulator.zip" "SulStrap.app")
+          echo "Simulator app zipped"
+
+      - name: Package the unsigned IPA
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" "$RUNNER_TEMP/ios-release"
+          cp -R "$RUNNER_TEMP/dd-device/Build/Products/Release-iphoneos/SulStrap.app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/ios-release/SulStrap-iOS-$IOS_VERSION-unsigned.ipa" Payload)
+          unzip -l "$RUNNER_TEMP/ios-release/SulStrap-iOS-$IOS_VERSION-unsigned.ipa" | head -n 25
+          ls -l "$RUNNER_TEMP/ios-release"
+          sha256sum "$RUNNER_TEMP/ios-release/SulStrap-iOS-$IOS_VERSION-unsigned.ipa" | tee "$RUNNER_TEMP/ios-release/SHA256SUMS.txt"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SulStrap-iOS-${{ env.IOS_VERSION }}
+          path: ${{ runner.temp }}/ios-release/*
+          if-no-files-found: error
+
+      - name: Attach the unsigned IPA to the GitHub release
+        if: ${{ env.RELEASE_TAG != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ipa="$RUNNER_TEMP/ios-release/SulStrap-iOS-$IOS_VERSION-unsigned.ipa"
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $RELEASE_TAG does not exist; skipping upload."
+            exit 0
+          fi
+          gh release upload "$RELEASE_TAG" "$ipa" --clobber --repo "$GITHUB_REPOSITORY"

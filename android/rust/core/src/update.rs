@@ -38,6 +38,13 @@ pub fn version_code(version: &str) -> i64 {
         code = code * 100 + n;
         parts += 1;
     }
+    // Pad shorter release tags (for example v2.0.0) to the same four-part
+    // scale the Android build uses for its versionCode (2.0.0.0 -> 2000000),
+    // so self-updates from tagged releases are detected correctly.
+    while parts < 4 {
+        code *= 100;
+        parts += 1;
+    }
     if parts == 0 { 0 } else { code }
 }
 
