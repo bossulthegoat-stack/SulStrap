@@ -350,7 +350,7 @@ pkgname = sulstrap-bin
 pkgbase = sulstrap-bin
 pkgver = $VERSION-1
 pkgdesc = Customize and launch Roblox through Sober on Linux
-url = https://github.com/KloBraticc/Voidstrap
+url = https://github.com/bossulthegoat-stack/SulStrap
 builddate = $BUILD_DATE
 packager = SulStrap
 size = $INSTALLED_SIZE
@@ -509,7 +509,7 @@ APPRUN
     cp "$PUBLISH/licenses/"* "$APPDIR/usr/share/licenses/sulstrap/"
     sed -i -E "s#<release version=\"[^\"]+\" date=\"[^\"]+\" />#<release version=\"$VERSION\" date=\"$(date -u +%Y-%m-%d)\" />#" "$APPDIR/usr/share/metainfo/$APPLICATION_ID.appdata.xml"
     chmod -R go-w "$APPDIR"
-    UPDATE_INFORMATION="gh-releases-zsync|KloBraticc|SulStrap|latest|SulStrap_*_${APPIMAGE_ARCH}.AppImage.zsync"
+    UPDATE_INFORMATION="gh-releases-zsync|bossulthegoat-stack|SulStrap|latest|SulStrap_*_${APPIMAGE_ARCH}.AppImage.zsync"
     (
       cd "$STAGE"
       ARCH="$APPIMAGE_ARCH" APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGE_TOOL" -u "$UPDATE_INFORMATION" "$APPDIR" "$TARGET"

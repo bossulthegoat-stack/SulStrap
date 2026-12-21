@@ -25,28 +25,28 @@
   <screenshots>
     <screenshot type="default">
       <caption>SulStrap</caption>
-      <image type="source" width="1071" height="690">https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/assets/screenshots/linux/sulstrap.png</image>
+      <image type="source" width="1071" height="690">https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/assets/screenshots/linux/sulstrap.png</image>
     </screenshot>
     <screenshot>
       <caption>AOT</caption>
-      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/assets/screenshots/linux/aot.png</image>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/assets/screenshots/linux/aot.png</image>
     </screenshot>
     <screenshot>
       <caption>Arsenal</caption>
-      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/assets/screenshots/linux/arsenal.png</image>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/assets/screenshots/linux/arsenal.png</image>
     </screenshot>
     <screenshot>
       <caption>Ironman</caption>
-      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/assets/screenshots/linux/ironman.png</image>
+      <image type="source" width="1920" height="1080">https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/assets/screenshots/linux/ironman.png</image>
     </screenshot>
   </screenshots>
   <launchable type="desktop-id">io.github.KloBraticc.SulStrap.desktop</launchable>
   <provides>
     <binary>SulStrap</binary>
   </provides>
-  <url type="homepage">https://github.com/KloBraticc/Voidstrap</url>
-  <url type="vcs-browser">https://github.com/KloBraticc/Voidstrap</url>
-  <url type="bugtracker">https://github.com/KloBraticc/Voidstrap/issues</url>
+  <url type="homepage">https://github.com/bossulthegoat-stack/SulStrap</url>
+  <url type="vcs-browser">https://github.com/bossulthegoat-stack/SulStrap</url>
+  <url type="bugtracker">https://github.com/bossulthegoat-stack/SulStrap/issues</url>
   <content_rating type="oars-1.1" />
   <releases>
     <release version="2.0.0.0" date="2026-11-07" />

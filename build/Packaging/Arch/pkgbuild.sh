@@ -6,7 +6,7 @@ OUTPUT="${2:?An output directory is required}"
 X64_CHECKSUM_SOURCE="${3:?An x86_64 archive or SHA256 checksum is required}"
 ARM64_CHECKSUM_SOURCE="${4:?An aarch64 archive or SHA256 checksum is required}"
 METADATA_ARCHIVE="${5:-}"
-PROJECT_URL="https://github.com/KloBraticc/Voidstrap"
+PROJECT_URL="https://github.com/bossulthegoat-stack/SulStrap"
 
 if [ -z "$VERSION" ]; then
   VERSION="$(sed -n 's:^[[:space:]]*<SulStrapVersion>\(.*\)</SulStrapVersion>[[:space:]]*$:\1:p' "$ROOT/Directory.Build.props" | head -n 1)"

@@ -86,7 +86,7 @@
         </Grid>
         <StackPanel HorizontalAlignment="Center">
           <ui:Hyperlink HorizontalAlignment="Center" Icon="QuestionCircle48" Content="{resources:Loc About_Title}" Command="{Binding LaunchAboutCommand, Mode=OneTime}" />
-          <ui:Hyperlink Margin="0,2,0,0" HorizontalAlignment="Center" Icon="Heart20" Content="{resources:Loc Ui_Channel_Donate}" NavigateUri="https://github.com/sponsors/KloBraticc" />
+          <ui:Hyperlink Margin="0,2,0,0" HorizontalAlignment="Center" Icon="Heart20" Content="{resources:Loc Ui_Channel_Donate}" NavigateUri="https://github.com/sponsors/bossulthegoat-stack" />
         </StackPanel>
       </StackPanel>
       <StackPanel Grid.Column="1" Width="285" Margin="0,9,0,0" HorizontalAlignment="Left">
@@ -170,7 +170,7 @@
             </Grid>
           </ui:Button>
         </Grid>
-        <ui:CardAction Margin="0,12,0,0" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/KloBraticc/Voidstrap" Icon="Code24" IconFilled="False" TabIndex="4">
+        <ui:CardAction Margin="0,12,0,0" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://github.com/bossulthegoat-stack/SulStrap" Icon="Code24" IconFilled="False" TabIndex="4">
           <StackPanel>
             <TextBlock FontSize="14" FontWeight="Medium" Text="GitHub" />
             <TextBlock Margin="0,2,0,0" Padding="0,0,16,0" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Text="{resources:Loc Ui_Misc2_ReleasesSourceAndIssues}" />

@@ -30,7 +30,7 @@ import java.util.Locale;
 import java.util.function.Consumer;
 
 final class ModsCustomizeTab {
-    private static final String HELP_URL = "https://wiki.voidstrapp.pages.dev/features/mods/";
+    private static final String HELP_URL = "https://bossulthegoat-stack.github.io/SulStrap/#features";
     private static final String[] IMAGE_TYPES = {"image/*", "application/octet-stream"};
 
     private final ModsFragment host;

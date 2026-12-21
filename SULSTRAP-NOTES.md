@@ -15,6 +15,24 @@ SulStrap is a rebranded fork of [Voidstrap](https://github.com/KloBraticc/Voidst
 - Upstream `.github` workflows/templates were removed so Voidstrap's automation (signing, winget, Crowdin,
   Discord, contributor bots) doesn't run on this fork. `.gitmodules` still points the submodules at KloBraticc's
   public repos.
+- YouTube channel: <https://www.youtube.com/channel/UC-Q4kHD2B-6pv0HCYtOiAKA>. Channel art is
+  `../branding/sulstrap-youtube-banner.png` (2560×1440, rendered from `../branding/youtube-banner.html`).
+
+## Links inside the app
+
+All user-facing SulStrap links point at this fork's repo and Pages site (`App.xaml.cs` constants drive most of
+them: repo, releases, website, logo/RPC images, issues, donate, update feed and news feed):
+
+- About links, Settings help links, exception dialog "report a bug", uninstaller, update checks, release notes,
+  release list, news feed (`feed.json` in the repo root), Discord RPC assets, licence page and packaging metadata.
+- Learn more dialog and About links popup link only to the official SulStrap YouTube channel and GitHub repo.
+- About → Main contributors, Contributors, Translators (every language) and Supporters show `bossul653` / `none`.
+- Upstream links intentionally kept: third-party/upstream attribution and data feeds the fork doesn't host
+  (translations/binaries from `Voidstrap-Resources`, mods library `KloBraticc/voidstrap-mods-library`, skybox
+  packs, channel list, custom themes, RiShade icons, VoidEdit downloads) and the upstream site backend used for
+  mod votes / mod pages / game invites (`voidstrapp.pages.dev`).
+- Windows auto-update expects a release asset named `SulStrap.exe` with a GitHub `sha256:` digest (both current
+  release assets have one).
 
 ## What was changed for the rebrand
 
@@ -27,20 +45,21 @@ SulStrap is a rebranded fork of [Voidstrap](https://github.com/KloBraticc/Voidst
 - **Local data / settings paths** follow the new name (`%LOCALAPPDATA%\SulStrap`, etc.), so SulStrap runs
   with a clean profile alongside an existing Voidstrap install.
 
-## Intentionally kept as Voidstrap (functional, not branding)
+## Intentionally kept upstream (functional, not branding)
 
 These strings still point at upstream infrastructure and were protected on purpose:
 
-- Upstream GitHub repositories: `KloBraticc/Voidstrap*` (app, news feed, custom themes, winget, resources, Roblox channels)
-- `KloBraticc/voidstrap-mods-library` and `github.com/Pedrodroks34/voidstrap-overlay`
-- `voidstrapp.pages.dev` / `wiki.voidstrapp.pages.dev` help links, `voidstrap.video`, Crowdin project
-- `x.com/VoidstrapDev`
+- Data feeds the fork doesn't host: `KloBraticc/Voidstrap-Resources` (translations/binaries), `KloBraticc/VoidstrapCustomThemes`
+  (custom themes), `KloBraticc/Voidstrap-Roblox-Channels` (channel list), `KloBraticc/SkyboxPackV2` and
+  `KloBraticc/SkyboxPatch` (skybox packs), `KloBraticc/ModsHub-Reworked-` (mod previews), `KloBraticc/RiShade`
+  (RiShade icon), `KloBraticc/voidstrap-mods-library` (community mods), `KloBraticc/VoidEdit` (VoidEdit downloads)
+- `voidstrapp.pages.dev` backend for mod votes, mod pages and game invites, `voidstrap.video`, Crowdin project
 - `native/reshade_overlay` runtime contract: `VOIDSTRAP_RESHADE_*` env vars, `VK_LAYER_VOIDSTRAP_reshade`,
   `voidstrap-reshade` config paths, `voidstrap-fxcheck`, `.voidstrap-unsupported`
+- Internal app identifiers (`io.github.KloBraticc.SulStrap` Linux desktop/package id, `KloBraticc.SulStrap` AUMID)
+  so existing installs keep working across updates
 - `external/` submodules unchanged (wpfui, RinColorPicker, Kiln, VoidEdit, VoidRender, mods library, virtualdisplay)
-
-When you publish your own repo, update these in `src/SulStrap.App/App.xaml.cs` (project/update URLs) if you want
-update checks and links to point at SulStrap instead of upstream.
+- Attribution links on the About page credits section, README and website footer
 
 ## Signing / publishing note
 

@@ -12,7 +12,7 @@ internal static class ModVotes
 
     private static readonly Dictionary<string, Tally> Tallies = new(StringComparer.Ordinal);
 
-    private static readonly Uri Website = new(App.ProjectWebsite);
+    private static readonly Uri Website = new(App.ProjectServiceBase);
 
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromMinutes(10);
 
@@ -70,7 +70,7 @@ internal static class ModVotes
         }
         try
         {
-            using HttpRequestMessage request = new(HttpMethod.Get, App.ProjectWebsite + "/api/mod-votes");
+            using HttpRequestMessage request = new(HttpMethod.Get, App.ProjectServiceBase + "/api/mod-votes");
             if (force)
                 request.Headers.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue { NoCache = true };
             using HttpResponseMessage response = await Client.SendAsync(request, token).ConfigureAwait(false);
@@ -121,7 +121,7 @@ internal static class ModVotes
     private static int VoteOf(JsonNode? node) => node is JsonValue value && value.TryGetValue(out int vote) ? Math.Clamp(vote, -1, 1) : 0;
 
     public static string VoteUrl(string modId, int vote) =>
-        App.ProjectWebsite + "/vote?mod=" + Uri.EscapeDataString(modId) + "&v=" + Math.Clamp(vote, -1, 1);
+        App.ProjectServiceBase + "/vote?mod=" + Uri.EscapeDataString(modId) + "&v=" + Math.Clamp(vote, -1, 1);
 
     public static bool IsWebsite(string url) =>
         Uri.TryCreate(url, UriKind.Absolute, out Uri? uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Equals(Website.Host, StringComparison.OrdinalIgnoreCase);

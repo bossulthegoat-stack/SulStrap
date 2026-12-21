@@ -4,10 +4,10 @@ param(
 	[string]$Version,
 
 	[ValidatePattern('\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z')]
-	[string]$Repository = 'KloBraticc/Voidstrap',
+	[string]$Repository = 'bossulthegoat-stack/SulStrap',
 
 	[ValidatePattern('\A[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+\z')]
-	[string]$AssetRepository = 'KloBraticc/Voidstrap-Winget',
+	[string]$AssetRepository = 'bossulthegoat-stack/SulStrap',
 
 	[Parameter(Mandatory = $true)]
 	[string]$OutputDirectory,
@@ -18,16 +18,16 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-$identifier = 'KloBraticc.SulStrap'
-$packageFolder = Join-Path $OutputDirectory ("KloBraticc\SulStrap\" + $Version)
+$identifier = 'bossulthegoat-stack.SulStrap'
+$packageFolder = Join-Path $OutputDirectory ("bossulthegoat-stack\SulStrap\" + $Version)
 [System.IO.Directory]::CreateDirectory($packageFolder) | Out-Null
 
-$assetName = 'SulStrap-SelfContained.exe'
+$assetName = 'SulStrap.exe'
 $tag = 'v' + $Version
 $installerUrl = "https://github.com/$AssetRepository/releases/download/$tag/$assetName"
 $releaseUrl = "https://github.com/$Repository/releases/tag/$tag"
 
-$downloads = Join-Path ([IO.Path]::GetTempPath()) ('VoidstrapWinget/' + [Guid]::NewGuid().ToString('N'))
+$downloads = Join-Path ([IO.Path]::GetTempPath()) ('SulStrapWinget/' + [Guid]::NewGuid().ToString('N'))
 [System.IO.Directory]::CreateDirectory($downloads) | Out-Null
 $assetPath = Join-Path $downloads $assetName
 
@@ -83,13 +83,13 @@ $localeManifest = @"
 PackageIdentifier: $identifier
 PackageVersion: $Version
 PackageLocale: en-US
-Publisher: KloBraticc
-PublisherUrl: https://github.com/KloBraticc
-PublisherSupportUrl: https://github.com/KloBraticc/Voidstrap/issues
+Publisher: bossulthegoat-stack
+PublisherUrl: https://github.com/bossulthegoat-stack
+PublisherSupportUrl: https://github.com/bossulthegoat-stack/SulStrap/issues
 PackageName: SulStrap
-PackageUrl: https://github.com/KloBraticc/Voidstrap
+PackageUrl: https://github.com/bossulthegoat-stack/SulStrap
 License: GPL-3.0-only
-LicenseUrl: https://github.com/KloBraticc/Voidstrap/blob/main/LICENSE
+LicenseUrl: https://github.com/bossulthegoat-stack/SulStrap/blob/main/LICENSE
 ShortDescription: Fast, customizable Roblox bootstrapper with FastFlags, mods and deep customization
 Description: |-
   SulStrap is a launcher for Roblox on Windows with FastFlags, custom integrations,

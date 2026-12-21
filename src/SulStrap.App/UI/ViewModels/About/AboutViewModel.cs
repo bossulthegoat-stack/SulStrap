@@ -12,7 +12,7 @@ public class AboutViewModel : NotifyPropertyChangedViewModel
 
     public string CommitHash => BuildMetadata.CommitHash;
 
-    public string BuildCommitHashUrl => "https://github.com/KloBraticc/Voidstrap/commit/" + BuildMetadata.CommitHash;
+    public string BuildCommitHashUrl => "https://github.com/bossulthegoat-stack/SulStrap/commit/" + BuildMetadata.CommitHash;
 
     public Visibility BuildCommitVisibility
     {

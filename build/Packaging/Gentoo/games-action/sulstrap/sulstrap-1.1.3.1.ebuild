@@ -3,10 +3,10 @@ EAPI=8
 inherit desktop
 
 DESCRIPTION="Roblox bootstrapper for Linux, fork of Corestrap (launches Roblox through Sober)"
-HOMEPAGE="https://github.com/KloBraticc/Voidstrap"
+HOMEPAGE="https://github.com/bossulthegoat-stack/SulStrap"
 
 SRC_URI="
-        https://github.com/KloBraticc/Voidstrap/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
+        https://github.com/bossulthegoat-stack/SulStrap/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
 "
 
 S="${WORKDIR}/SulStrap-${PV}"

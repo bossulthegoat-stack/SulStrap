@@ -17,8 +17,8 @@ public final class LaunchMenuActivity extends AppCompatActivity {
     static final int LAUNCH = RESULT_FIRST_USER;
     static final int SETTINGS = RESULT_FIRST_USER + 1;
     static final int ABOUT = RESULT_FIRST_USER + 2;
-    private static final String DONATE = "https://github.com/sponsors/KloBraticc";
-    private static final String GITHUB = "https://github.com/KloBraticc/Voidstrap";
+    private static final String DONATE = "https://github.com/sponsors/bossulthegoat-stack";
+    private static final String GITHUB = "https://github.com/bossulthegoat-stack/SulStrap";
 
     static boolean due(Intent intent) {
         return intent != null && Intent.ACTION_MAIN.equals(intent.getAction()) && intent.hasCategory(Intent.CATEGORY_LAUNCHER);

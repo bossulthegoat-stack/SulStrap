@@ -22,8 +22,8 @@
 		<Company>SulStrap</Company>
 		<Authors>SulStrap Contributors</Authors>
 		<Copyright>Copyright (c) SulStrap Contributors. Licensed under MIT.</Copyright>
-		<PackageProjectUrl>https://github.com/KloBraticc/Voidstrap</PackageProjectUrl>
-		<RepositoryUrl>https://github.com/KloBraticc/Voidstrap</RepositoryUrl>
+		<PackageProjectUrl>https://github.com/bossulthegoat-stack/SulStrap</PackageProjectUrl>
+		<RepositoryUrl>https://github.com/bossulthegoat-stack/SulStrap</RepositoryUrl>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<GenerateAssemblyInfo>true</GenerateAssemblyInfo>

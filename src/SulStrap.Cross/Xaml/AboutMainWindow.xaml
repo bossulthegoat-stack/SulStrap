@@ -179,17 +179,17 @@
       <vscontrols:AnimatedPopup x:Name="LinksPopup" PlacementTarget="{Binding ElementName=LinksNavItem}" Placement="Right" LightDismiss="True" AllowsTransparency="True" HorizontalOffset="8">
         <Border Margin="12" MinWidth="230" Padding="4" Background="{DynamicResource SolidBackgroundFillColorQuarternaryBrush}" BorderBrush="{DynamicResource ControlStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
           <StackPanel>
-            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://github.com/KloBraticc/Voidstrap">
+            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://github.com/bossulthegoat-stack/SulStrap">
               <StackPanel Orientation="Horizontal"><ui:SymbolIcon Style="{StaticResource LinksIcon}" Symbol="Code24" /><TextBlock Text="{resources:Loc Menu_About_GithubRepository}" /></StackPanel>
             </Button>
-            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://github.com/KloBraticc/Voidstrap#readme">
+            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://github.com/bossulthegoat-stack/SulStrap#readme">
               <StackPanel Orientation="Horizontal"><ui:SymbolIcon Style="{StaticResource LinksIcon}" Symbol="BookQuestionMark24" /><TextBlock Text="{resources:Loc Menu_About_HelpInformation}" /></StackPanel>
             </Button>
-            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://github.com/KloBraticc/Voidstrap/issues">
+            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://github.com/bossulthegoat-stack/SulStrap/issues">
               <StackPanel Orientation="Horizontal"><ui:SymbolIcon Style="{StaticResource LinksIcon}" Symbol="BookExclamationMark24" /><TextBlock Text="{resources:Loc Menu_About_ReportIssue}" /></StackPanel>
             </Button>
-            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://discord.gg/X3CRTP66VG">
-              <StackPanel Orientation="Horizontal"><ui:SymbolIcon Style="{StaticResource LinksIcon}" Symbol="Chat24" /><TextBlock Text="{resources:Loc Menu_About_DiscordServer}" /></StackPanel>
+            <Button Style="{StaticResource LinksRow}" Click="Link_Click" Tag="https://www.youtube.com/channel/UC-Q4kHD2B-6pv0HCYtOiAKA">
+              <StackPanel Orientation="Horizontal"><ui:SymbolIcon Style="{StaticResource LinksIcon}" Symbol="Play24" /><TextBlock Text="YouTube" /></StackPanel>
             </Button>
           </StackPanel>
         </Border>

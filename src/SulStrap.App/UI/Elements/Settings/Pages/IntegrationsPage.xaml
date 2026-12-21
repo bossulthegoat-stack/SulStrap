@@ -1,4 +1,4 @@
-﻿<ui:UiPage x:Class="SulStrap.UI.Elements.Settings.Pages.IntegrationsPage" xmlns:uianim="clr-namespace:Wpf.Ui.Animations;assembly=Wpf.Ui" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SulStrap.UI.Elements.Controls" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="clr-namespace:SulStrap.UI.ViewModels" xmlns:resources="clr-namespace:SulStrap.Resources" xmlns:platform="clr-namespace:SulStrap.UI" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" x:Name="IntegrationsPageView" Title="IntegrationsPage" Scrollable="True" xmlns:pages="clr-namespace:SulStrap.UI.Elements.Settings.Pages">
+<ui:UiPage x:Class="SulStrap.UI.Elements.Settings.Pages.IntegrationsPage" xmlns:uianim="clr-namespace:Wpf.Ui.Animations;assembly=Wpf.Ui" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:SulStrap.UI.Elements.Controls" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="clr-namespace:SulStrap.UI.ViewModels" xmlns:resources="clr-namespace:SulStrap.Resources" xmlns:platform="clr-namespace:SulStrap.UI" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" x:Name="IntegrationsPageView" Title="IntegrationsPage" Scrollable="True" xmlns:pages="clr-namespace:SulStrap.UI.Elements.Settings.Pages">
   <StackPanel Margin="0,0,14,14">
     <TextBlock uianim:Transitions.HoldStill="True" FontSize="14" Margin="0,0,0,12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{resources:Loc Menu_Integrations_Description}" />
 
@@ -39,13 +39,13 @@
         </TabItem.Header>
         <StackPanel Margin="10">
           <TextBlock Margin="0,0,0,4" FontSize="20" FontWeight="Medium" Text="{resources:Loc Menu_Integrations_ActivityTracking}" />
-          <controls:OptionControl x:Name="ActivityTrackingOption" Description="{resources:Loc Menu_Integrations_EnableActivityTracking_Description}" Header="{resources:Loc Menu_Integrations_EnableActivityTracking_Title}" HelpLink="https://wiki.voidstrapp.pages.dev/features/integrations/#activity-tracking">
+          <controls:OptionControl x:Name="ActivityTrackingOption" Description="{resources:Loc Menu_Integrations_EnableActivityTracking_Description}" Header="{resources:Loc Menu_Integrations_EnableActivityTracking_Title}" HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features">
             <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding ActivityTrackingEnabled, Mode=TwoWay}" />
           </controls:OptionControl>
-          <controls:OptionControl Header="{resources:Loc Menu_Integrations_QueryServerLocation_Title}" HelpLink="https://wiki.voidstrapp.pages.dev/features/integrations/#server-location" Description="{Binding Source={resources:Loc Menu_Integrations_QueryServerLocation_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://ipinfo.io}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}">
+          <controls:OptionControl Header="{resources:Loc Menu_Integrations_QueryServerLocation_Title}" HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Description="{Binding Source={resources:Loc Menu_Integrations_QueryServerLocation_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://ipinfo.io}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}">
             <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding ShowServerDetailsEnabled, Mode=TwoWay}" />
           </controls:OptionControl>
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/integrations/#desktop-app-and-more" Description="{resources:Loc Ui_Integrations_DisplaysTheGameYouHaveJoined}" Header="{resources:Loc Ui_Integrations_JoinGameNotification}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Description="{resources:Loc Ui_Integrations_DisplaysTheGameYouHaveJoined}" Header="{resources:Loc Ui_Integrations_JoinGameNotification}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}">
             <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding joinGameNotify, Mode=TwoWay}" />
           </controls:OptionControl>
           <ui:CardExpander Margin="0,8,0,0" IsExpanded="False">
@@ -67,7 +67,7 @@
               </controls:OptionControl>
             </StackPanel>
           </ui:CardExpander>
-          <controls:OptionControl Header="{resources:Loc Menu_Integrations_DesktopApp_Title}" Description="{Binding Source={resources:Loc Menu_Integrations_DesktopApp_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://wiki.voidstrapp.pages.dev/features/integrations/#desktop-app-and-more}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
+          <controls:OptionControl Header="{resources:Loc Menu_Integrations_DesktopApp_Title}" Description="{Binding Source={resources:Loc Menu_Integrations_DesktopApp_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://bossulthegoat-stack.github.io/SulStrap/#features}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
             <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding DisableAppPatchEnabled, Mode=TwoWay}" />
           </controls:OptionControl>
         </StackPanel>
@@ -82,8 +82,8 @@
         </TabItem.Header>
         <StackPanel Margin="10">
           <TextBlock Margin="0,0,0,4" FontSize="20" FontWeight="Medium" Text="{resources:Loc Common_DiscordRichPresence}" />
-          <controls:MarkdownTextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" MarkdownText="{Binding Source={resources:Loc Menu_Integrations_RequiresActivityTracking}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://wiki.voidstrapp.pages.dev/features/integrations/#discord-rich-presence}" />
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/integrations/#discord-rich-presence" x:Name="DiscordActivityOption" Header="{resources:Loc Menu_Integrations_ShowGameActivity_Title}" Description="{Binding Source={resources:Loc Menu_Integrations_ShowGameActivity_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://wiki.voidstrapp.pages.dev/features/troubleshooting/#discord-does-not-show-your-game}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}">
+          <controls:MarkdownTextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" MarkdownText="{Binding Source={resources:Loc Menu_Integrations_RequiresActivityTracking}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://bossulthegoat-stack.github.io/SulStrap/#features}" />
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" x:Name="DiscordActivityOption" Header="{resources:Loc Menu_Integrations_ShowGameActivity_Title}" Description="{Binding Source={resources:Loc Menu_Integrations_ShowGameActivity_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://bossulthegoat-stack.github.io/SulStrap/#features}" IsEnabled="{Binding ActivityTrackingEnabled, Mode=OneWay}">
             <ui:ToggleSwitch Background="{DynamicResource SystemAccentBrush}" IsChecked="{Binding DiscordActivityEnabled, Mode=TwoWay}" />
           </controls:OptionControl>
           <controls:OptionControl Description="{resources:Loc Menu_Integrations_ShowAccountOnProfile_Description}" Header="{resources:Loc Menu_Integrations_ShowAccountOnProfile_Title}" IsEnabled="{Binding DiscordActivityEnabled, Mode=OneWay}">
@@ -171,7 +171,7 @@
           </StackPanel>
         </TabItem.Header>
         <StackPanel Margin="10">
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/integrations/#audio" Header="{resources:Loc Ui_Sound_OutputDevice_Title}" Description="{resources:Loc Ui_Sound_OutputDevice_Description}" Visibility="{Binding AudioOutputVisibility, Mode=OneTime}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Sound_OutputDevice_Title}" Description="{resources:Loc Ui_Sound_OutputDevice_Description}" Visibility="{Binding AudioOutputVisibility, Mode=OneTime}">
             <StackPanel Orientation="Horizontal">
               <ComboBox MinWidth="240" MaxWidth="320" ItemsSource="{Binding AudioOutputs}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedAudioOutput, Mode=TwoWay}" />
               <ui:Button Margin="8,0,0,0" Icon="ArrowClockwise24" ToolTip="{resources:Loc Ui_Sound_RefreshDevices}" Command="{Binding RefreshAudioOutputsCommand}" />
@@ -212,7 +212,7 @@
           <controls:OptionControl Header="{resources:Loc Menu_Integrations_WindowControl_Transparency_Title}" Description="{resources:Loc Menu_Integrations_WindowControl_Transparency_Description}" IsEnabled="{Binding WindowControlEnabled, Mode=OneWay}">
             <ui:ToggleSwitch IsChecked="{Binding WindowControlTransparency, Mode=TwoWay}" />
           </controls:OptionControl>
-          <ui:CardAction Margin="0,8,0,0" Icon="DocumentTextToolbox24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://wiki.voidstrapp.pages.dev/guides/window-control/">
+          <ui:CardAction Margin="0,8,0,0" Icon="DocumentTextToolbox24" Command="models:GlobalViewModel.OpenWebpageCommand" CommandParameter="https://bossulthegoat-stack.github.io/SulStrap/#features">
             <StackPanel>
               <TextBlock FontSize="14" Text="{resources:Loc Menu_Integrations_WindowControl_Guide_Title}" FontWeight="Medium" />
               <TextBlock Margin="0,2,0,0" FontSize="12" Text="{resources:Loc Menu_Integrations_WindowControl_Guide_Description}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
@@ -258,7 +258,7 @@
                 </StackPanel>
               </TabItem.Header>
               <StackPanel Margin="10" DataContext="{Binding Sober, Mode=OneWay}">
-                <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/platforms/linux/" x:Name="UninstallSoberOption" Header="{resources:Loc Menu_Sober_Title}" Description="{Binding InstallationStatus, Mode=OneWay}" IsEnabled="{Binding CanRunAction, Mode=OneWay}">
+                <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" x:Name="UninstallSoberOption" Header="{resources:Loc Menu_Sober_Title}" Description="{Binding InstallationStatus, Mode=OneWay}" IsEnabled="{Binding CanRunAction, Mode=OneWay}">
                   <ui:Button Content="{Binding ActionLabel, Mode=OneWay}" Appearance="{Binding ActionAppearance, Mode=OneWay}" Command="{Binding RunActionCommand}" />
                 </controls:OptionControl>
                 <controls:OptionControl x:Name="SoberRobloxOption" Margin="0,0,0,8" Header="Roblox" Description="{Binding RobloxStatus, Mode=OneWay}">

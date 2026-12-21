@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are released in the latest version of SulStrap only. Update to the [latest release](https://github.com/KloBraticc/Voidstrap/releases/latest) before reporting a problem.
+Security fixes are released in the latest version of SulStrap only. Update to the [latest release](https://github.com/bossulthegoat-stack/SulStrap/releases/latest) before reporting a problem.
 
 | Version | Supported |
 | --- | --- |
@@ -11,10 +11,9 @@ Security fixes are released in the latest version of SulStrap only. Update to th
 
 ## Reporting a vulnerability
 
-Do not report security problems in public issues, pull requests or Discord channels. Report them privately in whichever way you prefer:
+Do not report security problems in public issues or pull requests. Report them privately:
 
-* **GitHub:** [report a vulnerability](https://github.com/KloBraticc/Voidstrap/security/advisories/new) from the repository's **Security** tab.
-* **Discord:** send a direct message to a SulStrap staff member on the [Discord server](https://discord.gg/5tJBqBH8ck).
+* **GitHub:** [report a vulnerability](https://github.com/bossulthegoat-stack/SulStrap/security/advisories/new) from the repository's **Security** tab.
 
 Include as much of this as you can:
 

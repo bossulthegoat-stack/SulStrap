@@ -729,7 +729,7 @@ internal static class LinuxDesktopEntry
 			ln -sf "$found" "$launcher"
 			exec "$found" "$@"
 		fi
-		exec xdg-open "https://github.com/KloBraticc/Voidstrap/releases/latest"
+		exec xdg-open "https://github.com/bossulthegoat-stack/SulStrap/releases/latest"
 
 		""";
 

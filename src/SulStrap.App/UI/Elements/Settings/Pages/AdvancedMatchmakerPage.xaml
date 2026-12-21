@@ -130,7 +130,7 @@
               <controls:OptionControl Header="{resources:Loc Ui_Bootstrapper_StayWithFriends}" Description="{resources:Loc Ui_Bootstrapper_StayWithFriendsDescription}">
                 <ui:ToggleSwitch IsChecked="{Binding SulStrapMatchmakerStayWithFriends, Mode=TwoWay}" />
               </controls:OptionControl>
-              <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/matchmaker/" Header="{resources:Loc Ui_Bootstrapper_HowHardToSearch}" Description="{Binding SearchDepthDescription}">
+              <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Bootstrapper_HowHardToSearch}" Description="{Binding SearchDepthDescription}">
                 <StackPanel Orientation="Horizontal" Margin="0,2">
                   <ui:ToggleSwitch VerticalAlignment="Center" Margin="0,0,8,0" IsChecked="{Binding SulStrapMatchmakerAutoCandidates, Mode=TwoWay}" />
                   <TextBlock Text="{resources:Loc Ui_Bootstrapper_Auto}" VerticalAlignment="Center" Margin="0,0,16,0" />
@@ -144,7 +144,7 @@
                   <TextBlock Margin="8,0,0,0" VerticalAlignment="Center" Text="{Binding ServerMatchmakerMaxRetries}" />
                 </StackPanel>
               </controls:OptionControl>
-              <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/matchmaker/#join-endpoint" Header="{resources:Loc Ui_Bootstrapper_JoinAPI}" Description="{resources:Loc Ui_Bootstrapper_WhichRobloxJoinEndpointSulStrapAsks}">
+              <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Bootstrapper_JoinAPI}" Description="{resources:Loc Ui_Bootstrapper_WhichRobloxJoinEndpointSulStrapAsks}">
                 <ComboBox Width="240" Padding="10,5,10,5" DisplayMemberPath="Display" SelectedValuePath="Value" ItemsSource="{Binding GamejoinApiOptions}" SelectedValue="{Binding GamejoinApiVersion, Mode=TwoWay}" />
               </controls:OptionControl>
               <ui:InfoBar Padding="8" IsClosable="False" IsOpen="True" Margin="0,8,0,0" Severity="Success" Message="{Binding SulStrapMatchmakerLearnedStats}" Visibility="{Binding HasLearnedData, Converter={StaticResource BooleanToVisibilityConverter}}" />

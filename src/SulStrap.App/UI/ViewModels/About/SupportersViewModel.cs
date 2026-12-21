@@ -15,9 +15,9 @@ public class SupportersViewModel : NotifyPropertyChangedViewModel, IDisposable
     private readonly CancellationTokenSource _lifetimeCts = new CancellationTokenSource();
     private bool _disposed;
 
-    private const string SupportersUrl = "https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/assets/supportersdata7.json";
+    private const string SupportersUrl = "https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/assets/supportersdata7.json";
 
-    private const string SupportersFallbackUrl = "https://cdn.jsdelivr.net/gh/KloBraticc/Voidstrap@main/assets/supportersdata7.json";
+    private const string SupportersFallbackUrl = "https://cdn.jsdelivr.net/gh/bossulthegoat-stack/SulStrap@main/assets/supportersdata7.json";
 
     private static readonly TimeSpan LoadTimeout = TimeSpan.FromSeconds(15);
 

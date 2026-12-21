@@ -2,7 +2,7 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
 	<upstream>
-		<remote-id type="github">KloBraticc/Voidstrap</remote-id>
-		<bugs-to>https://github.com/KloBraticc/Voidstrap/issues</bugs-to>
+		<remote-id type="github">bossulthegoat-stack/SulStrap</remote-id>
+		<bugs-to>https://github.com/bossulthegoat-stack/SulStrap/issues</bugs-to>
 	</upstream>
 </pkgmetadata>

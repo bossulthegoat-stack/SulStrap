@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "posts": [
+    {
+      "id": "sulstrap-v2-0-0-launch",
+      "date": "2026-12-21",
+      "title": "SulStrap v2.0.0 is live!",
+      "body": "Welcome to SulStrap — a Romanian-flavoured Roblox bootstrapper forked from Voidstrap. The first public release is out, wearing the Bucovina crest: FastFlags, mods, custom themes and Roblox Player/Studio management, all in one clean app. Grab it from the releases page or the website.",
+      "links": [
+        { "label": "Download", "url": "https://github.com/bossulthegoat-stack/SulStrap/releases/latest" },
+        { "label": "Website", "url": "https://bossulthegoat-stack.github.io/SulStrap/" },
+        { "label": "YouTube", "url": "https://www.youtube.com/channel/UC-Q4kHD2B-6pv0HCYtOiAKA" }
+      ]
+    }
+  ]
+}

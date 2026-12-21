@@ -27,8 +27,8 @@ namespace SulStrap.UI.Elements.Settings.Pages
         private static readonly JsonSerializerOptions ReleaseJsonOptions = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
 
         private const int MaxReleaseJsonBytes = 4 * 1024 * 1024;
-        private const string ReleasesApiUrl = "https://api.github.com/repos/KloBraticc/Voidstrap/releases";
-        private const string FallbackReleasesApiUrl = "https://api.github.com/repos/KloBraticc/Voidstrap/releases";
+        private const string ReleasesApiUrl = "https://api.github.com/repos/bossulthegoat-stack/SulStrap/releases";
+        private const string FallbackReleasesApiUrl = "https://api.github.com/repos/bossulthegoat-stack/SulStrap/releases";
 
         private static readonly HttpClient HttpClient = CreateHttpClient();
         private static readonly string CacheFile = Path.Combine(Paths.Cache, "Releases.json");
@@ -43,7 +43,7 @@ namespace SulStrap.UI.Elements.Settings.Pages
         private static HttpClient CreateHttpClient()
         {
             var client = SulStrap.Utility.VpnHttpClient.Create(TimeSpan.FromSeconds(15));
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("SulStrapApp/1.0 (+https://github.com/KloBraticc/Voidstrap)");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("SulStrapApp/1.0 (+https://github.com/bossulthegoat-stack/SulStrap)");
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             return client;
         }

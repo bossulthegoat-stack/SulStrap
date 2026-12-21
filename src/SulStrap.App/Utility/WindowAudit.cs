@@ -5343,7 +5343,7 @@ internal static class WindowAudit
             };
             System.Windows.Documents.Hyperlink link = new(new System.Windows.Documents.Run("open the SulStrap repository"))
             {
-                NavigateUri = new Uri("https://github.com/KloBraticc/Voidstrap", UriKind.Absolute),
+                NavigateUri = new Uri("https://github.com/bossulthegoat-stack/SulStrap", UriKind.Absolute),
             };
             int clicks = 0;
             RoutedEventHandler counter = (_, _) => clicks++;
@@ -8521,7 +8521,7 @@ internal static class WindowAudit
         };
         System.Windows.Controls.TextBlock longToken = new System.Windows.Controls.TextBlock
         {
-            Text = "https://github.com/KloBraticc/Voidstrap/really-long-path-without-natural-breaking-points",
+            Text = "https://github.com/bossulthegoat-stack/SulStrap/really-long-path-without-natural-breaking-points",
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 8, 0, 0),
         };
@@ -8578,7 +8578,7 @@ internal static class WindowAudit
             if (
                 !string.Equals(
                     SulStrap.UI.LinuxTextGuard.GetSourceText(longToken),
-                    "https://github.com/KloBraticc/Voidstrap/really-long-path-without-natural-breaking-points",
+                    "https://github.com/bossulthegoat-stack/SulStrap/really-long-path-without-natural-breaking-points",
                     StringComparison.Ordinal
                 )
                 || !string.Equals(

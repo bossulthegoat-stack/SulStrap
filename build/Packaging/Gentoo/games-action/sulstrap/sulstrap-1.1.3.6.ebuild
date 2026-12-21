@@ -3,12 +3,12 @@ EAPI=8
 inherit desktop rust
 
 DESCRIPTION="Roblox bootstrapper for Linux, fork of Corestrap (launches Roblox through Sober)"
-HOMEPAGE="https://github.com/KloBraticc/Voidstrap"
+HOMEPAGE="https://github.com/bossulthegoat-stack/SulStrap"
 
 WPFUI_COMMIT="6b11b97f7fb44721c89ca731737eaafbd855989b"
 
 SRC_URI="
-        https://github.com/KloBraticc/Voidstrap/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
+        https://github.com/bossulthegoat-stack/SulStrap/archive/refs/tags/v${PV}.tar.gz -> ${P}.tar.gz
         ${WPFUI_COMMIT:+https://github.com/KloBraticc/wpfui/archive/${WPFUI_COMMIT}.tar.gz -> wpfui-${WPFUI_COMMIT}.tar.gz}
 "
 

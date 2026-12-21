@@ -54,10 +54,10 @@ public partial class App : Application
 
     public const string ProjectOwner = "SulStrap";
 
-    public const string ProjectRepository = "/KloBraticc/Voidstrap/";
+    public const string ProjectRepository = "/bossulthegoat-stack/SulStrap/";
 
-    public const string ProjectDownloadLink = "https://github.com/KloBraticc/Voidstrap/releases";
-    public const string ProjectFallbackRepository = "https://github.com/KloBraticc/Voidstrap";
+    public const string ProjectDownloadLink = "https://github.com/bossulthegoat-stack/SulStrap/releases";
+    public const string ProjectFallbackRepository = "https://github.com/bossulthegoat-stack/SulStrap";
     public const string ProjectFallbackDownloadLink = ProjectFallbackRepository + "/releases";
 
     private static string ReleaseFeed(string path)
@@ -65,7 +65,7 @@ public partial class App : Application
         string? repository = Environment.GetEnvironmentVariable("SULSTRAP_UPDATE_REPOSITORY");
         if (
             string.IsNullOrWhiteSpace(repository)
-            || !System.Text.RegularExpressions.Regex.IsMatch(repository, "^KloBraticc/[A-Za-z0-9._-]+$")
+            || !System.Text.RegularExpressions.Regex.IsMatch(repository, "^bossulthegoat-stack/[A-Za-z0-9._-]+$")
         )
             repository = DefaultUpdateRepository;
         return "https://api.github.com/repos/" + repository + "/" + path;
@@ -78,32 +78,37 @@ public partial class App : Application
 
     public static readonly string ProjectFallbackReleaseListApi = ReleaseFeed("releases?per_page=20");
 
-    public const string ProjectHelpLink = "https://github.com/KloBraticc/Voidstrap";
+    public const string ProjectHelpLink = "https://github.com/bossulthegoat-stack/SulStrap";
 
-    public const string ProjectWebsite = "https://voidstrapp.pages.dev";
+    public const string ProjectWebsite = "https://bossulthegoat-stack.github.io/SulStrap";
 
-    public static string GameInviteLink(object placeId) => $"{ProjectWebsite}/join?placeId={placeId}";
+    // Live services (mod votes, mod pages, game invites) are still hosted by the upstream Voidstrap site.
+    public const string ProjectServiceBase = "https://voidstrapp.pages.dev";
 
-    public const string ProjectDonateLink = "https://github.com/sponsors/KloBraticc";
+    public static string GameInviteLink(object placeId) => $"{ProjectServiceBase}/join?placeId={placeId}";
 
-    public const string ProjectLogoUrl = "https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/src/SulStrap.App/SulStrap.png";
+    public const string ProjectDonateLink = "https://github.com/sponsors/bossulthegoat-stack";
 
-    public const string RpcLoadingImageUrl = "https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/assets/Images/rpc-loading.gif";
+    public const string ProjectYouTubeLink = "https://www.youtube.com/channel/UC-Q4kHD2B-6pv0HCYtOiAKA";
+
+    public const string ProjectLogoUrl = "https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/src/SulStrap.App/SulStrap.png";
+
+    public const string RpcLoadingImageUrl = "https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/assets/Images/rpc-loading.gif";
     public const string RpcSulStrapImageUrl =
-        "https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/src/SulStrap.App/SulStrap.png";
+        "https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/src/SulStrap.App/SulStrap.png";
 
-    public const string ProjectSupportLink = "https://github.com/KloBraticc/Voidstrap/issues/new";
+    public const string ProjectSupportLink = "https://github.com/bossulthegoat-stack/SulStrap/issues/new";
     public const string ProjectFallbackSupportLink = ProjectFallbackRepository + "/issues/new";
-    public const string ProjectIssuesLink = "https://github.com/KloBraticc/Voidstrap/issues";
+    public const string ProjectIssuesLink = "https://github.com/bossulthegoat-stack/SulStrap/issues";
     public const string ProjectFallbackIssuesLink = ProjectFallbackRepository + "/issues";
 
     public const string RobloxPlayerAppName = "RobloxPlayerBeta";
 #if SELF_CONTAINED
-    public const string WindowsReleaseAssetName = "SulStrap-SelfContained.exe";
-    private const string DefaultUpdateRepository = "KloBraticc/Voidstrap-Winget";
+    public const string WindowsReleaseAssetName = "SulStrap.exe";
+    private const string DefaultUpdateRepository = "bossulthegoat-stack/SulStrap";
 #else
     public const string WindowsReleaseAssetName = "SulStrap.exe";
-    private const string DefaultUpdateRepository = "KloBraticc/Voidstrap";
+    private const string DefaultUpdateRepository = "bossulthegoat-stack/SulStrap";
 #endif
 
     internal const string ClassicVisualCppDownloadUrl =

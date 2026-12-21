@@ -6,9 +6,9 @@ By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Reporting a bug
 
-1. Search the [existing issues](https://github.com/KloBraticc/Voidstrap/issues), including closed reports, for the same problem. If a matching report is open, add useful reproduction details there.
-2. Check whether the problem still occurs in the [latest release](https://github.com/KloBraticc/Voidstrap/releases/latest).
-3. Choose **Bug report** from the [issue forms](https://github.com/KloBraticc/Voidstrap/issues/new/choose).
+1. Search the [existing issues](https://github.com/bossulthegoat-stack/SulStrap/issues), including closed reports, for the same problem. If a matching report is open, add useful reproduction details there.
+2. Check whether the problem still occurs in the [latest release](https://github.com/bossulthegoat-stack/SulStrap/releases/latest).
+3. Choose **Bug report** from the [issue forms](https://github.com/bossulthegoat-stack/SulStrap/issues/new).
 4. Include your SulStrap version, operating system, steps to reproduce the problem, expected result, and actual result. Describe one problem per report.
 5. Attach a relevant log, screenshot, or recording when available. Remove passwords, login cookies, access tokens, private server links, and other private information first.
 
@@ -16,17 +16,17 @@ SulStrap supports Windows, Linux, macOS, and Android. For Linux, include your di
 
 Windows logs normally live in `%LOCALAPPDATA%\SulStrap\Logs`. Use the app's log-folder shortcut when available, especially if you chose a different installation folder. If you cannot obtain a log, explain that in the report; do not post credentials to make a report more complete.
 
-For setup questions or help using a feature, ask in the [SulStrap Discord server](https://discord.gg/5tJBqBH8ck). Security reports use the private process below.
+For setup questions or help using a feature, [open an issue](https://github.com/bossulthegoat-stack/SulStrap/issues) or reach out through the [SulStrap YouTube channel](https://www.youtube.com/channel/UC-Q4kHD2B-6pv0HCYtOiAKA). Security reports use the private process below.
 
 ## Suggesting a feature
 
-Choose **Feature request** from the [issue forms](https://github.com/KloBraticc/Voidstrap/issues/new/choose). Explain the problem, who it affects, the behavior you want, and any workarounds you have tried. Screenshots or a short example can help.
+Choose **Feature request** from the [issue forms](https://github.com/bossulthegoat-stack/SulStrap/issues/new). Explain the problem, who it affects, the behavior you want, and any workarounds you have tried. Screenshots or a short example can help.
 
 SulStrap does not accept features intended for cheating, exploitation, account theft, or bypassing Roblox's security. A feature request starts a discussion; it is not a promise that the feature will be implemented.
 
 ## Reporting a security problem
 
-Do not open a public issue for security problems. Follow the [security policy](SECURITY.md) to report them privately through GitHub or Discord.
+Do not open a public issue for security problems. Follow the [security policy](SECURITY.md) to report them privately through GitHub.
 
 ## Contributing code
 

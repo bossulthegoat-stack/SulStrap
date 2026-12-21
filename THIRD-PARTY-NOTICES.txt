@@ -2,7 +2,7 @@
 
 Voidstrap code is licensed under the GNU General Public License 3.0. Bundled dependencies and assets keep their own terms. This inventory covers the desktop and Android distributions, including transitive dependencies and platform-specific components. An entry does not mean that every target includes that component.
 
-Bibata cursor source and build files accompany releases in Bibata-Cursor-v2.0.7.tar.gz. They are also available at https://github.com/KloBraticc/Voidstrap/tree/main/legal/sources and https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7. Voidstrap ships PNG adaptations of the cursor artwork. The PNG files and the upstream editable SVG source retain GPLv3 terms. Twemoji artwork was adapted into Voidstrap Emoji by build/Packaging/Linux/build-emoji-font.py and retains CC BY 4.0 attribution and terms.
+Bibata cursor source and build files accompany releases in Bibata-Cursor-v2.0.7.tar.gz. They are also available at https://github.com/bossulthegoat-stack/SulStrap/tree/main/legal/sources and https://github.com/ful1e5/Bibata_Cursor/tree/v2.0.7. Voidstrap ships PNG adaptations of the cursor artwork. The PNG files and the upstream editable SVG source retain GPLv3 terms. Twemoji artwork was adapted into Voidstrap Emoji by build/Packaging/Linux/build-emoji-font.py and retains CC BY 4.0 attribution and terms.
 
 Google Play libraries keep their publisher terms. They are not licensed under Voidstrap's GPL 3.0 license.
 
@@ -102,7 +102,7 @@ Google Play libraries keep their publisher terms. They are not licensed under Vo
 
 - Voidstrap bundled (asset)
   Terms: MIT
-  Source: https://github.com/KloBraticc/Voidstrap
+  Source: https://github.com/bossulthegoat-stack/SulStrap
 
 - WPF UI bundled (asset)
   Terms: MIT

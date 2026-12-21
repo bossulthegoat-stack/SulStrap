@@ -12,7 +12,8 @@
 <p align="center">
   <a href="https://bossulthegoat-stack.github.io/SulStrap/"><b>🌐 Website</b></a> &nbsp;|&nbsp;
   <a href="https://github.com/bossulthegoat-stack/SulStrap/releases/latest"><b>⬇️ Download</b></a> &nbsp;|&nbsp;
-  <a href="https://github.com/bossulthegoat-stack/SulStrap/releases"><b>Releases</b></a>
+  <a href="https://github.com/bossulthegoat-stack/SulStrap/releases"><b>Releases</b></a> &nbsp;|&nbsp;
+  <a href="https://www.youtube.com/channel/UC-Q4kHD2B-6pv0HCYtOiAKA"><b>▶️ YouTube</b></a>
 </p>
 
 <p align="center">
@@ -48,8 +49,9 @@ saved sessions stay local to each Windows user — nothing is uploaded anywhere.
 - **Local & private** — config lives in `%LOCALAPPDATA%\SulStrap`; no accounts, no telemetry.
 
 SulStrap is a rebranded fork: code, projects, namespaces, localisations and packaging were renamed from
-Voidstrap to SulStrap. Upstream infrastructure links (GitHub repo, wiki, mod library) still point to Voidstrap —
-see [`SULSTRAP-NOTES.md`](SULSTRAP-NOTES.md) for exactly what changed and what was kept.
+Voidstrap to SulStrap. User-facing GitHub links, the website, help links, updates, news feed and Discord RPC
+assets now point at the official SulStrap repo/site and YouTube channel — see [`SULSTRAP-NOTES.md`](SULSTRAP-NOTES.md)
+for exactly what changed and which upstream data feeds were kept.
 
 ## Build from source
 

@@ -1,4 +1,4 @@
-﻿<ui:UiPage x:Class="SulStrap.UI.Elements.Settings.Pages.BehaviourPage" xmlns:uianim="clr-namespace:Wpf.Ui.Animations;assembly=Wpf.Ui" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:platform="clr-namespace:SulStrap.UI" xmlns:controls="clr-namespace:SulStrap.UI.Elements.Controls" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit" xmlns:local="clr-namespace:SulStrap.UI.Elements.Settings.Pages" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="clr-namespace:SulStrap.UI.ViewModels.Settings" xmlns:resources="clr-namespace:SulStrap.Resources" xmlns:pages="clr-namespace:SulStrap.UI.Elements.Settings.Pages" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:util="clr-namespace:SulStrap.Utility" Title="BehaviourPage" Scrollable="True">
+<ui:UiPage x:Class="SulStrap.UI.Elements.Settings.Pages.BehaviourPage" xmlns:uianim="clr-namespace:Wpf.Ui.Animations;assembly=Wpf.Ui" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:platform="clr-namespace:SulStrap.UI" xmlns:controls="clr-namespace:SulStrap.UI.Elements.Controls" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:avalonEdit="http://icsharpcode.net/sharpdevelop/avalonedit" xmlns:local="clr-namespace:SulStrap.UI.Elements.Settings.Pages" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:models="clr-namespace:SulStrap.UI.ViewModels.Settings" xmlns:resources="clr-namespace:SulStrap.Resources" xmlns:pages="clr-namespace:SulStrap.UI.Elements.Settings.Pages" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:util="clr-namespace:SulStrap.Utility" Title="BehaviourPage" Scrollable="True">
   <StackPanel>
     <TextBlock uianim:Transitions.HoldStill="True" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{resources:Loc Menu_Behaviour_Description}" />
     <TabControl Margin="0,16,14,14">
@@ -10,7 +10,7 @@
           </StackPanel>
         </HeaderedContentControl.Header>
         <StackPanel Margin="10">
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/launching/#background-behaviour" Margin="0,-8,0,0" x:Name="ConfirmLaunchOption" Header="{resources:Loc Menu_Behaviour_ConfirmLaunches_Title}" Description="{resources:Loc Menu_Behaviour_ConfirmLaunches_Description}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Margin="0,-8,0,0" x:Name="ConfirmLaunchOption" Header="{resources:Loc Menu_Behaviour_ConfirmLaunches_Title}" Description="{resources:Loc Menu_Behaviour_ConfirmLaunches_Description}">
             <ui:ToggleSwitch IsChecked="{Binding ConfirmLaunches, Mode=TwoWay}" />
           </controls:OptionControl>
           <controls:OptionControl Description="{resources:Loc Ui_Bootstrapper_DisablesBackgroundWindowWhenLaunchingRoblox}" Header="{resources:Loc Ui_Bootstrapper_DisableBackgroundWindow}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
@@ -39,7 +39,7 @@
         </HeaderedContentControl.Header>
         <StackPanel Margin="10">
           <ui:InfoBar Padding="8" IsClosable="False" IsOpen="True" Severity="Informational" Message="{Binding UserLocationText}" />
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/matchmaker/" Header="{resources:Loc Ui_Bootstrapper_Enable}" Description="{resources:Loc Ui_Bootstrapper_PickMyServerForMe}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Bootstrapper_Enable}" Description="{resources:Loc Ui_Bootstrapper_PickMyServerForMe}">
             <ui:ToggleSwitch IsChecked="{Binding SulStrapMatchmakerEnabled, Mode=TwoWay}" />
           </controls:OptionControl>
           <controls:OptionControl Header="{resources:Loc Ui_Bootstrapper_WhatToJoin}" Description="{resources:Loc Ui_Bootstrapper_HowSulStrapChoosesBetweenTheServers}">
@@ -84,7 +84,7 @@
               <TextBlock Margin="0,2,0,0" FontSize="12" Text="{resources:Loc Ui_Controller_Description}" Foreground="{DynamicResource TextFillColorTertiaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
           </ui:CardAction>
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/launching/#roblox-window-windows" Header="{resources:Loc Ui_Bootstrapper_FullscreenMode}" Description="{resources:Loc Ui_Bootstrapper_HowTheRobloxGameWindowFills}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Bootstrapper_FullscreenMode}" Description="{resources:Loc Ui_Bootstrapper_HowTheRobloxGameWindowFills}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
             <ComboBox Width="240" Padding="10,5,10,5" DisplayMemberPath="Display" SelectedValuePath="Value" ItemsSource="{Binding FullscreenModes}" SelectedValue="{Binding RobloxFullscreenMode, Mode=TwoWay}" />
           </controls:OptionControl>
           <controls:OptionControl Header="{resources:Loc Ui_Bootstrapper_HideFullscreenTitleBar}" Description="{resources:Loc Ui_Bootstrapper_HideFullscreenTitleBarDescription}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
@@ -260,7 +260,7 @@
                             </StackPanel>
                         </HeaderedContentControl.Header>
                         <StackPanel>
-                            <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/launching/#desktop-app-and-closing" Header="{resources:Loc Ui_Integrations_SystemTray}" Description="{resources:Loc Ui_Integrations_MinimizeRobloxToTheSystemTray}" Visibility="{x:Static platform:PlatformFeatureVisibility.Tray}">
+                            <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Integrations_SystemTray}" Description="{resources:Loc Ui_Integrations_MinimizeRobloxToTheSystemTray}" Visibility="{x:Static platform:PlatformFeatureVisibility.Tray}">
                                 <ui:ToggleSwitch IsChecked="{Binding RobloxSystemTray, Mode=TwoWay}" />
                             </controls:OptionControl>
                             <controls:OptionControl Header="{resources:Loc Ui_Integrations_LaunchOnStartup}" Description="{resources:Loc Ui_Integrations_LaunchRobloxWhenYouSignIn}">

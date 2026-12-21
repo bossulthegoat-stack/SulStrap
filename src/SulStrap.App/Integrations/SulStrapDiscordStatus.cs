@@ -406,7 +406,7 @@ internal static class SulStrapDiscordStatus
             DiscordRPC.Button[] buttons =
                 buttonUrl.Length > 0
                     ? [new DiscordRPC.Button { Label = DiscordPresenceGuard.Label(context!.ButtonLabel, "Open"), Url = buttonUrl }, getButton]
-                    : [getButton, new DiscordRPC.Button { Label = "Join the Discord", Url = "https://discord.gg/bzdbHHytFR" }];
+                    : [getButton, new DiscordRPC.Button { Label = "Subscribe on YouTube", Url = App.ProjectYouTubeLink }];
             if (
                 !client.SetPresenceSafe(
                     new DiscordRPC.RichPresence

@@ -12,7 +12,7 @@ internal static class RemoteData
 {
     public const string BaseUrl = "https://raw.githubusercontent.com/KloBraticc/Voidstrap-Resources/main";
 
-    private const string ServerLocationsUrl = "https://raw.githubusercontent.com/KloBraticc/Voidstrap/main/assets/Datacenters/ServerFetch.json";
+    private const string ServerLocationsUrl = "https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/assets/Datacenters/ServerFetch.json";
 
     private const string LOG_IDENT = "RemoteData";
 

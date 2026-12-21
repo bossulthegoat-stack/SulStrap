@@ -9,7 +9,7 @@
   </FrameworkElement.Resources>
   <StackPanel Margin="0,0,14,14">
     <TextBlock uianim:Transitions.HoldStill="True" FontSize="14" Foreground="{DynamicResource TextFillColorSecondaryBrush}" Text="{resources:Loc Menu_Shortcuts_Description}" />
-    <controls:OptionControl Margin="0,4,0,0" Header="{resources:Loc Menu_Shortcuts_ExtractIcons_Title}" HelpLink="https://wiki.voidstrapp.pages.dev/features/launching/#shortcuts" Description="{Binding Source={resources:Loc Menu_Shortcuts_ExtractIcons_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://wiki.voidstrapp.pages.dev/features/launching/#shortcuts}">
+    <controls:OptionControl Margin="0,4,0,0" Header="{resources:Loc Menu_Shortcuts_ExtractIcons_Title}" HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Description="{Binding Source={resources:Loc Menu_Shortcuts_ExtractIcons_Description}, Converter={StaticResource StringFormatConverter}, ConverterParameter=https://bossulthegoat-stack.github.io/SulStrap/#features}">
       <ui:ToggleSwitch IsChecked="{Binding ExtractIconsTask.NewState, Mode=TwoWay}" />
     </controls:OptionControl>
     <TextBlock Margin="0,24,0,0" FontSize="20" FontWeight="Medium" Text="{resources:Loc Menu_Shortcuts_General_Title}" />

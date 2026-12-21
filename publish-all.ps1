@@ -1345,8 +1345,8 @@ function Resolve-SignPathSource {
     }
 
     $origin = (& git -C $Root remote get-url origin 2>$null | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or $origin -notmatch '(?i)github\.com[:/]KloBraticc/Voidstrap(?:\.git)?\z') {
-        throw 'SignPath requires the repository origin to be KloBraticc/Voidstrap on GitHub.'
+    if ($LASTEXITCODE -ne 0 -or $origin -notmatch '(?i)github\.com[:/]bossulthegoat-stack/SulStrap(?:\.git)?\z') {
+        throw 'SignPath requires the repository origin to be bossulthegoat-stack/SulStrap on GitHub.'
     }
 
     $status = @(& git -C $Root status --porcelain --untracked-files=all)
@@ -1404,7 +1404,7 @@ function Invoke-SignPathWindows {
     $requestId = [guid]::NewGuid().ToString('N')
     $runName = "Sign SulStrap $Version $requestId"
     Write-Host "  Requesting trusted GitHub signing for commit $head..." -ForegroundColor DarkGray
-    & $ghPath workflow run windows-release-signing.yml --repo KloBraticc/Voidstrap --ref main -f "commit=$head" -f "version=$Version" -f "request-id=$requestId" 2>&1 | Out-Null
+    & $ghPath workflow run windows-release-signing.yml --repo bossulthegoat-stack/SulStrap --ref main -f "commit=$head" -f "version=$Version" -f "request-id=$requestId" 2>&1 | Out-Null
     if ($LASTEXITCODE -ne 0) {
         throw 'GitHub Actions could not start the SignPath signing workflow. Check GitHub CLI authentication and workflow availability.'
     }
@@ -1412,7 +1412,7 @@ function Invoke-SignPathWindows {
     $runId = $null
     $findDeadline = [DateTime]::UtcNow.AddMinutes(2)
     while (-not $runId -and [DateTime]::UtcNow -lt $findDeadline) {
-        $runsJson = & $ghPath run list --repo KloBraticc/Voidstrap --workflow windows-release-signing.yml --event workflow_dispatch --limit 20 --json databaseId,name 2>&1 | Out-String
+        $runsJson = & $ghPath run list --repo bossulthegoat-stack/SulStrap --workflow windows-release-signing.yml --event workflow_dispatch --limit 20 --json databaseId,name 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) {
             throw 'GitHub Actions did not return the signing workflow run.'
         }
@@ -1428,9 +1428,9 @@ function Invoke-SignPathWindows {
     $signingRun = $null
     $signingDeadline = [DateTime]::UtcNow.AddHours(1)
     $lastProgressAt = [DateTime]::UtcNow
-    Write-Host "  Waiting for the GitHub build and SignPath signature: https://github.com/KloBraticc/Voidstrap/actions/runs/$runId" -ForegroundColor DarkGray
+    Write-Host "  Waiting for the GitHub build and SignPath signature: https://github.com/bossulthegoat-stack/SulStrap/actions/runs/$runId" -ForegroundColor DarkGray
     while ([DateTime]::UtcNow -lt $signingDeadline) {
-        $runJson = & $ghPath run view $runId --repo KloBraticc/Voidstrap --json status,conclusion 2>&1 | Out-String
+        $runJson = & $ghPath run view $runId --repo bossulthegoat-stack/SulStrap --json status,conclusion 2>&1 | Out-String
         if ($LASTEXITCODE -ne 0) {
             throw 'GitHub Actions did not return the status of the signing run.'
         }
@@ -1442,7 +1442,7 @@ function Invoke-SignPathWindows {
         }
         Start-Sleep -Seconds 10
     }
-    $runUrl = "https://github.com/KloBraticc/Voidstrap/actions/runs/$runId"
+    $runUrl = "https://github.com/bossulthegoat-stack/SulStrap/actions/runs/$runId"
     if (-not $signingRun -or $signingRun.status -ne 'completed') {
         throw "SignPath signing run did not finish within one hour: $runUrl"
     }
@@ -1456,7 +1456,7 @@ function Invoke-SignPathWindows {
     }
     New-Item -ItemType Directory -Path $downloadDir -Force | Out-Null
     try {
-        & $ghPath run download $runId --repo KloBraticc/Voidstrap --name "sulstrap-windows-signed-$Version" --dir $downloadDir
+        & $ghPath run download $runId --repo bossulthegoat-stack/SulStrap --name "sulstrap-windows-signed-$Version" --dir $downloadDir
         if ($LASTEXITCODE -ne 0) {
             throw 'GitHub Actions could not download the signed Windows executable.'
         }
@@ -1702,7 +1702,7 @@ function Complete-FreeBSDKit {
 function Get-LatestReleaseVersion {
     try {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-        $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/KloBraticc/Voidstrap/releases/latest' -TimeoutSec 20 -UseBasicParsing
+        $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/bossulthegoat-stack/SulStrap/releases/latest' -TimeoutSec 20 -UseBasicParsing
         return ([string]$release.tag_name) -replace '^v', ''
     } catch {
         return $null

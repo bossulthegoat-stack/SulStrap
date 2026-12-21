@@ -3,9 +3,9 @@ EAPI=8
 inherit desktop git-r3 rust
 
 DESCRIPTION="Roblox bootstrapper for Linux, fork of Corestrap (launches Roblox through Sober)"
-HOMEPAGE="https://github.com/KloBraticc/Voidstrap"
+HOMEPAGE="https://github.com/bossulthegoat-stack/SulStrap"
 
-EGIT_REPO_URI="https://github.com/KloBraticc/Voidstrap.git"
+EGIT_REPO_URI="https://github.com/bossulthegoat-stack/SulStrap.git"
 EGIT_SUBMODULES=( external/wpfui external/RinColorPicker )
 
 if [[ ${PV} == 9999 ]]; then

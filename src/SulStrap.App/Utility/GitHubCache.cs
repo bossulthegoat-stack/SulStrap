@@ -128,7 +128,7 @@ internal static class GitHubCache
     public static bool PrimaryRepositoryReachable => Volatile.Read(ref _primaryReachable) == 1;
 
     public static string PreferredRepository =>
-        PrimaryRepositoryReachable ? "https://github.com/KloBraticc/Voidstrap" : App.ProjectFallbackRepository;
+        PrimaryRepositoryReachable ? "https://github.com/bossulthegoat-stack/SulStrap" : App.ProjectFallbackRepository;
 
     public static async Task<string?> GetStringWithFallbackAsync(
         string primaryUrl,

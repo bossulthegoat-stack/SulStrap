@@ -13,7 +13,7 @@
         </TabItem.Header>
         <StackPanel Margin="10">
           <TextBlock Margin="0,0,0,4" FontSize="20" FontWeight="Medium" Text="{resources:Loc Enums_Theme_SulStrap}" />
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/launching/#install-location-and-test-builds" Header="{resources:Loc Ui_Channel_InstallLocation}" Description="{resources:Loc Ui_Channel_MoveWhereSulStrapIsInstalledThe}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Channel_InstallLocation}" Description="{resources:Loc Ui_Channel_MoveWhereSulStrapIsInstalledThe}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
             <StackPanel>
               <ui:TextBox Width="360" Margin="0,0,0,6" Text="{Binding InstallLocationText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
               <StackPanel Orientation="Horizontal">
@@ -53,7 +53,7 @@
                             <controls:OptionControl Visibility="{x:Static platform:PlatformFeatureVisibility.NotMacOS}" Header="{resources:Loc Ui_Channel_HardwareAcceleration}" Description="{resources:Loc Ui_Channel_UsesTheGPUToRenderSulStrap}">
                                 <ui:ToggleSwitch IsChecked="{Binding HWAccelEnabled, Mode=TwoWay}" />
                             </controls:OptionControl>
-                            <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/integrations/#discord-rich-presence" Description="{resources:Loc Ui_Channel_DisplaysSulStrapsDiscordRPC}" Header="{resources:Loc Ui_Channel_SulStrapRPC}">
+                            <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Description="{resources:Loc Ui_Channel_DisplaysSulStrapsDiscordRPC}" Header="{resources:Loc Ui_Channel_SulStrapRPC}">
                                 <ui:ToggleSwitch IsChecked="{Binding VoidRPC, Mode=TwoWay}" />
                             </controls:OptionControl>
               <StackPanel Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
@@ -138,7 +138,7 @@
         </TabItem.Header>
         <StackPanel Margin="10">
           <TextBlock Margin="0,0,0,4" FontSize="20" FontWeight="Medium" Text="{resources:Loc Ui_Channel_Installer}" />
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/launching/#downloads" Header="{resources:Loc Ui_Channel_DownloadServer}" Description="{resources:Loc Ui_Channel_UsedWhenRobloxIsInstalledOr}" Visibility="{x:Static platform:PlatformFeatureVisibility.NotLinux}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Channel_DownloadServer}" Description="{resources:Loc Ui_Channel_UsedWhenRobloxIsInstalledOr}" Visibility="{x:Static platform:PlatformFeatureVisibility.NotLinux}">
 			<ComboBox Width="280" Padding="10,5,10,5" DisplayMemberPath="Display" ItemsSource="{Binding MirrorChoices}" SelectedItem="{Binding SelectedMirrorChoice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
           </controls:OptionControl>
           <controls:OptionControl Header="{resources:Loc Ui_Channel_DownloadBufferSizeKB}" Description="{resources:Loc Ui_Channel_LargerBuffersCanSpeedUpDownloads}" Visibility="{x:Static platform:PlatformFeatureVisibility.NotLinux}">
@@ -150,7 +150,7 @@
           <controls:OptionControl Header="{resources:Loc Ui_Channel_SegmentsPerFile}" Description="{resources:Loc Ui_Channel_SplitsEachPackageIntoParallelChunks}" Visibility="{x:Static platform:PlatformFeatureVisibility.NotLinux}">
 			<ComboBox Width="200" Margin="5,0,0,0" Padding="10,5,10,5" ItemsSource="{Binding DownloadSegmentOptions}" SelectedItem="{Binding MaxDownloadSegments, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
           </controls:OptionControl>
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/launching/#saving-disk-space" Header="{resources:Loc Ui_Channel_StaticDirectory}" Description="{resources:Loc Ui_Channel_SwitchFromVersionXxxToBinaryType}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Ui_Channel_StaticDirectory}" Description="{resources:Loc Ui_Channel_SwitchFromVersionXxxToBinaryType}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
             <ui:ToggleSwitch IsChecked="{Binding StaticDirectory, Mode=TwoWay}" />
           </controls:OptionControl>
           <controls:OptionControl Header="{resources:Loc Ui_Channel_CompressRobloxInstalls}" Description="{resources:Loc Ui_Channel_PacksRobloxIntoACompressedArchive}" Visibility="{x:Static platform:PlatformFeatureVisibility.WindowsIntegration}">
@@ -222,7 +222,7 @@
             <ComboBox Grid.Column="1" Margin="8,0,8,0" Padding="10,5,10,5" Width="200" ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding SelectedPriority, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
           </controls:OptionControl>
 
-                        <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/troubleshooting/#roblox-does-not-launch" Description="{resources:Loc Menu_Behaviour_ForceRobloxReinstall_Description}" Header="{resources:Loc Menu_Behaviour_ForceRobloxReinstall_Title}" Visibility="{x:Static platform:PlatformFeatureVisibility.NotLinux}">
+                        <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Description="{resources:Loc Menu_Behaviour_ForceRobloxReinstall_Description}" Header="{resources:Loc Menu_Behaviour_ForceRobloxReinstall_Title}" Visibility="{x:Static platform:PlatformFeatureVisibility.NotLinux}">
             <FrameworkElement.Style>
               <Style TargetType="{x:Type controls:OptionControl}">
                 <Style.Triggers>
@@ -366,7 +366,7 @@
           </StackPanel>
         </TabItem.Header>
         <StackPanel Margin="10">
-          <controls:OptionControl HelpLink="https://wiki.voidstrapp.pages.dev/features/overlays/#notifications" Header="{resources:Loc Notifications_App}" Description="{resources:Loc Notifications_AppDescription}">
+          <controls:OptionControl HelpLink="https://bossulthegoat-stack.github.io/SulStrap/#features" Header="{resources:Loc Notifications_App}" Description="{resources:Loc Notifications_AppDescription}">
             <ui:ToggleSwitch IsChecked="{Binding VoidNotify, Mode=TwoWay}" />
           </controls:OptionControl>
           <StackPanel IsEnabled="{Binding VoidNotify}">

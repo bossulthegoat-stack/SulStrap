@@ -12,7 +12,7 @@ public partial class LicensesPage : UiPage
 
     private static readonly Project[] Projects =
     [
-        new("SulStrap", "GPL3", "https://github.com/KloBraticc/Voidstrap/blob/main/LICENSE"),
+        new("SulStrap", "GPL3", "https://github.com/bossulthegoat-stack/SulStrap/blob/main/LICENSE"),
         new("WPF-UI", "MIT", "https://github.com/lepoco/wpfui/blob/main/LICENSE"),
         new("ShellLink", "MIT", "https://github.com/securifybv/ShellLink/blob/master/LICENSE.txt"),
         new("DiscordRPC", "MIT", "https://github.com/Lachee/discord-rpc-csharp/blob/master/LICENSE"),

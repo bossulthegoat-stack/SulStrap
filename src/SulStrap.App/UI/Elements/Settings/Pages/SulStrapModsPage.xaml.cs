@@ -1291,7 +1291,7 @@ public partial class SulStrapModsPage : UiPage
                 image.Length > 0 ? image : Branding.RpcLogoUrl,
                 mod.Name + " " + RpcText.Mark("by") + " @" + mod.Login,
                 RpcText.Mark("View mod"),
-                App.ProjectWebsite + "/mods?mod=" + Uri.EscapeDataString(mod.Id)
+                App.ProjectServiceBase + "/mods?mod=" + Uri.EscapeDataString(mod.Id)
             )
         );
     }

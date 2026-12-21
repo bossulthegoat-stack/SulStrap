@@ -5,8 +5,8 @@ namespace SulStrap.Integrations;
 
 internal static class SulStrapNewsFeed
 {
-    private const string ApiUrl = "https://api.github.com/repos/KloBraticc/VoidstrapNews-/contents/feed.json?ref=main";
-    private const string RawUrl = "https://raw.githubusercontent.com/KloBraticc/VoidstrapNews-/main/feed.json";
+    private const string ApiUrl = "https://api.github.com/repos/bossulthegoat-stack/SulStrap/contents/feed.json?ref=main";
+    private const string RawUrl = "https://raw.githubusercontent.com/bossulthegoat-stack/SulStrap/main/feed.json";
     private const int MaxFeedBytes = 2 * 1024 * 1024;
     private const int MaxPosts = 500;
     private const int MaxSeenPosts = 600;

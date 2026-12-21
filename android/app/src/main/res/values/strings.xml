@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">SulStrap</string>
-    <string name="url_website" translatable="false">https://voidstrapp.pages.dev</string>
-    <string name="url_privacy" translatable="false">https://voidstrapp.pages.dev/privacy</string>
-    <string name="url_releases" translatable="false">https://github.com/KloBraticc/Voidstrap/releases</string>
+    <string name="url_website" translatable="false">https://bossulthegoat-stack.github.io/SulStrap</string>
+    <string name="url_privacy" translatable="false">https://bossulthegoat-stack.github.io/SulStrap</string>
+    <string name="url_releases" translatable="false">https://github.com/bossulthegoat-stack/SulStrap/releases</string>
     <string name="pair">%1$s · %2$s</string>
 
     <string name="nav_home">Home</string>
@@ -322,7 +322,7 @@
     <string name="settings_privacy">Privacy policy</string>
     <string name="settings_privacy_body">How SulStrap handles your data</string>
     <string name="settings_website">SulStrap website</string>
-    <string name="settings_website_body">voidstrapp.pages.dev</string>
+    <string name="settings_website_body">bossulthegoat-stack.github.io/SulStrap</string>
     <string name="settings_updates">Check for updates</string>
     <string name="settings_updates_body">Open the SulStrap releases page</string>
     <string name="update_auto">Check automatically</string>
